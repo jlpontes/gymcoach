@@ -2,6 +2,10 @@
 
 ## [Não lançado]
 
+- Publicação automática: cada merge na `main` passa pelas checagens, publica na Cloudflare, confere que o
+  Coach está no ar e volta para a versão anterior se algo der errado.
+- O CI também monta o pacote do Worker (`wrangler deploy --dry-run`).
+
 - Quando a cota grátis de IA do dia acaba, o Coach responde `503` com `codigo: "cota_da_ia"` e
   `Retry-After` até as 21h de Brasília, em vez do erro genérico.
 - Análise que falha não conta no limite de 20 por dia.

@@ -75,15 +75,28 @@ npm run tipos       # checagem de tipos
 npm run lint        # oxlint
 npm run avaliar     # roda os 10 casos no modelo de verdade e dá a nota (gasta neurônios)
 npm run dev         # servidor local (precisa de .dev.vars; veja .dev.vars.example)
-npm run deploy      # publica na Cloudflare (só com o ok do dono)
+npm run deploy      # publica à mão (normalmente não precisa: o merge na main publica)
 ```
 
-## Publicar (uma vez)
+## Publicar
+
+**Cada merge na `main` publica o Coach sozinho** (`.github/workflows/deploy.yml`), igual ao GymApp:
+
+1. roda lint, tipos, testes e monta o pacote do Worker (`ci.yml`); se algo falhar, nada é publicado;
+2. publica com `wrangler deploy`;
+3. confere, sem gastar neurônios, que o Coach no ar recusa pedido sem token (401) e aceita o app (CORS);
+4. se a conferência falhar, volta sozinho para a versão anterior.
+
+Precisa de três segredos do repositório (Settings › Secrets and variables › Actions):
+`CLOUDFLARE_API_TOKEN` (chave com permissão só para publicar Workers), `CLOUDFLARE_ACCOUNT_ID` e `COACH_URL`.
+O endereço fica escondido no log, porque o repositório é público.
+
+Configuração inicial, uma vez só:
 
 1. `npx wrangler login` (abre o navegador para entrar na conta da Cloudflare).
 2. Gere um token longo e cadastre como segredo: `npx wrangler secret put COACH_TOKEN`.
-   O token **nunca** vai para um arquivo do repositório.
-3. `npm run deploy`. O endereço fica `https://gymcoach.<sua-conta>.workers.dev/v1/analise`.
+   O token **nunca** vai para um arquivo do repositório, e publicar não mexe nele.
+3. A primeira publicação: `npm run deploy`. O endereço fica `https://gymcoach.<sua-conta>.workers.dev/v1/analise`.
 
 ## Trocar o modelo
 

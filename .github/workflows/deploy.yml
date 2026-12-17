@@ -1,0 +1,71 @@
+name: Publicar na Cloudflare
+
+# Cada merge na main publica o Coach, só se todas as checagens passarem.
+# Segredos do repositório (Settings › Secrets and variables › Actions):
+#   CLOUDFLARE_API_TOKEN   chave da Cloudflare com permissão só para publicar Workers
+#   CLOUDFLARE_ACCOUNT_ID  conta da Cloudflare
+#   COACH_URL              endereço do Coach (https://gymcoach.<conta>.workers.dev), para a conferência final
+# O COACH_TOKEN não passa por aqui: ele fica só na Cloudflare, e publicar não mexe nele.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: cloudflare
+  cancel-in-progress: false
+
+jobs:
+  checagens:
+    uses: ./.github/workflows/ci.yml
+
+  publicar:
+    needs: checagens
+    runs-on: ubuntu-latest
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      COACH_URL: ${{ secrets.COACH_URL }}
+      WRANGLER_HIDE_BANNER: 'true'
+    steps:
+      - name: Esconder o endereço do Coach no log (o repositório é público)
+        run: |
+          host=$(printf '%s' "$COACH_URL" | sed -E 's#^https?://##; s#/.*$##')
+          echo "::add-mask::$host"
+          echo "::add-mask::$(printf '%s' "$host" | cut -d. -f2)"
+          if [ -z "$CLOUDFLARE_API_TOKEN" ] || [ -z "$CLOUDFLARE_ACCOUNT_ID" ] || [ -z "$host" ]; then
+            echo "::error::Faltam segredos do repositório (veja o topo deste arquivo)."
+            exit 1
+          fi
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - name: Guardar a versão que está no ar (para voltar, se precisar)
+        id: antes
+        run: |
+          versao=$(npx wrangler deployments status 2>/dev/null | grep -oE '[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}' | head -1 || true)
+          echo "versao=$versao" >> "$GITHUB_OUTPUT"
+      - name: Publicar
+        run: npx wrangler deploy
+      - name: Conferir que está no ar (sem gastar neurônios)
+        id: conferir
+        run: |
+          url="${COACH_URL%/}/v1/analise"
+          for tentativa in 1 2 3 4 5 6; do
+            semToken=$(curl -s -o /dev/null -w '%{http_code}' -X POST -H 'Content-Type: application/json' --data '{"contexto":"x"}' "$url" || true)
+            preflight=$(curl -s -o /dev/null -w '%{http_code}' -X OPTIONS -H 'Origin: https://jlpontes.github.io' -H 'Access-Control-Request-Method: POST' "$url" || true)
+            echo "tentativa $tentativa: sem token → $semToken (esperado 401), preflight do app → $preflight (esperado 204)"
+            if [ "$semToken" = 401 ] && [ "$preflight" = 204 ]; then exit 0; fi
+            sleep 10
+          done
+          echo "::error::O Coach publicado não respondeu como esperado."
+          exit 1
+      - name: Voltar para a versão anterior se a conferência falhou
+        if: failure() && steps.conferir.outcome == 'failure' && steps.antes.outputs.versao != ''
+        run: npx wrangler rollback "${{ steps.antes.outputs.versao }}" -y -m "Conferência automática falhou depois da publicação"

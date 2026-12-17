@@ -47,6 +47,8 @@ interface Execucao {
   uso: Uso | null
   usoEstimado: boolean
   tentativas: number
+  /** Trocas que o código fez para seguir os fatos do app (a IA errou e o código corrigiu) */
+  ajustes: string[]
   analise?: Analise
 }
 
@@ -67,8 +69,10 @@ async function emParalelo<T>(n: number, tarefas: (() => Promise<T>)[]): Promise<
 
 const estimarTokens = (texto: string) => Math.round(texto.length / 3.5)
 
-async function rodarCaso(ai: ModeloIA, modelo: string, sistema: string, caso: Caso, rodada: number): Promise<Execucao> {
+async function rodarCaso(ai: ModeloIA, modelo: string, caso: Caso, rodada: number): Promise<Execucao> {
   const inicio = Date.now()
+  // Igual ao Worker: só a parte da base de conhecimento que interessa a este texto
+  const sistema = sistemaDoDisco(caso.contexto)
   try {
     const r = await analisar({ ai, modelo, sistema, contexto: caso.contexto })
     const falhas = conferir(caso, r.analise)
@@ -82,6 +86,7 @@ async function rodarCaso(ai: ModeloIA, modelo: string, sistema: string, caso: Ca
       uso,
       usoEstimado: !r.uso,
       tentativas: r.tentativas,
+      ajustes: r.ajustes,
       analise: r.analise,
     }
   } catch (e) {
@@ -96,6 +101,7 @@ async function rodarCaso(ai: ModeloIA, modelo: string, sistema: string, caso: Ca
       uso: null,
       usoEstimado: false,
       tentativas: 0,
+      ajustes: [],
     }
   }
 }
@@ -106,7 +112,6 @@ async function main() {
   const modelos = values.modelos ? values.modelos.split(',').map((m) => m.trim()) : [modeloDoWrangler()]
   const casos = lerCasos().filter((c) => !values.caso || c.id.startsWith(values.caso))
   const repeticoes = Number(values.repeticoes)
-  const sistema = sistemaDoDisco()
   if (!casos.length) throw new Error('nenhum caso encontrado')
 
   const proxy = await getPlatformProxy<{ AI: ModeloIA }>({ configPath: join(RAIZ, 'wrangler.jsonc') })
@@ -115,12 +120,14 @@ async function main() {
   try {
     for (const modelo of modelos) {
       console.log(`\n=== ${modelo} — ${casos.length} casos × ${repeticoes} ===`)
-      const tarefas = casos.flatMap((c) => Array.from({ length: repeticoes }, (_, r) => () => rodarCaso(proxy.env.AI, modelo, sistema, c, r + 1)))
+      const tarefas = casos.flatMap((c) => Array.from({ length: repeticoes }, (_, r) => () => rodarCaso(proxy.env.AI, modelo, c, r + 1)))
       const execs = await emParalelo(Number(values.paralelo), tarefas)
 
       for (const e of execs) {
         const marca = e.passou ? '✅' : '❌'
-        const extra = e.erro ? ` ERRO: ${e.erro}` : e.falhas.map((f) => `\n     - [${f.checagem}] ${f.detalhe}`).join('')
+        const extra =
+          (e.erro ? ` ERRO: ${e.erro}` : e.falhas.map((f) => `\n     - [${f.checagem}] ${f.detalhe}`).join('')) +
+          e.ajustes.map((a) => `\n     🔧 ajustado pelo código: ${a}`).join('')
         console.log(`${marca} ${e.caso}${repeticoes > 1 ? ` (rodada ${e.rodada})` : ''} · ${e.segundos.toFixed(1)} s${e.tentativas > 1 ? ` · ${e.tentativas} tentativas` : ''}${extra}`)
       }
 
@@ -134,7 +141,9 @@ async function main() {
       const segundos = execs.reduce((s, e) => s + e.segundos, 0) / execs.length
       if (nota < 9) algumAbaixo = true
 
+      const semAjuda = execs.filter((e) => e.passou && !e.ajustes.some((a) => a.includes('trocado'))).length
       console.log(`\nNota: ${brl(nota, 1)} de 10 (${aprovadas}/${execs.length} casos) · ${brl(segundos, 1)} s por análise`)
+      console.log(`A IA acertou sozinha (sem o código trocar ação): ${semAjuda}/${execs.length} casos`)
       if (c && comUso.length) {
         console.log(
           `Tokens por análise: ~${Math.round(entrada)} de entrada + ~${Math.round(saida)} de saída${comUso.some((e) => e.usoEstimado) ? ' (estimado: o modelo não informou)' : ''}`,

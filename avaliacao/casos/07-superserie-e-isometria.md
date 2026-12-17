@@ -9,6 +9,21 @@ Texto no formato do GymApp (`coachContext` de `src/lib/coach.ts`), com treinos f
 ```text
 Sou praticante de musculação focado em hipertrofia (Cluster Sets, Superséries Antagonistas e Myo-Reps). Halteres: carga de 1 halter. RIR anotado só na série mais pesada. Analise meu treino, aponte onde subir ou manter carga e qualquer sinal de estagnação.
 
+# Fatos calculados pelo app
+Contas exatas do GymApp em 14/12/2026. Use estes números, não recalcule.
+- Último treino: hoje (14/12); intervalo até o treino anterior: 3 dias.
+- Sem pausa recente (14 dias ou mais).
+- Frequência (últimos 13 dias): 6 de 6 treinos planejados (100%; meta 3 por semana).
+- Séries válidas por semana, por músculo (média de 2 semanas com treino; principal = 1, secundário = 0,5): Peito 4,5 · Costas 6 · Ombros 9 · Bíceps 10,5 · Tríceps 11 · Quadríceps 3 · Posterior de coxa 3 · Glúteos 3.
+
+## Próximo treino de cada exercício (motor de carga do app)
+Formato: nome | ações permitidas ao Coach | decisão do app | observações.
+- Cadeirinha na Parede (Wall Sit) | permitido: manter | app: sem carga: progride por tempo
+- Leg Press 45° (Pés Altos) | permitido: manter, reduzir | app: manter 150 kg (meta não batida da última vez) | recorde 150 kg × 9 (recorde nunca muda); 2 sessões sem superar a melhor marca
+- Stiff (RDL) | permitido: manter, reduzir | app: manter 60 kg (meta não batida da última vez) | recorde 60 kg × 8 (recorde nunca muda); 2 sessões sem superar a melhor marca
+- Rosca Inclinada 45° | permitido: subir, manter | app: subir para 12 kg (Bateu a meta da última vez) | recorde 10 kg × 10 (recorde nunca muda); 2 sessões sem superar a melhor marca
+- Tríceps Francês | permitido: manter, reduzir | app: manter 14 kg (meta não batida da última vez) | recorde 14 kg × 10 (recorde nunca muda); 2 sessões sem superar a melhor marca
+
 # Treino de hoje
 ## Treino B — Pernas e Braços — seg., 14 de dez. · 55 min · volume 6756 kg
 - Cadeirinha na Parede (Wall Sit) (2× 40s): 40s, 40s

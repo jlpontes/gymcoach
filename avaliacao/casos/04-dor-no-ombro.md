@@ -9,6 +9,20 @@ Texto no formato do GymApp (`coachContext` de `src/lib/coach.ts`), com treinos f
 ```text
 Sou praticante de musculação focado em hipertrofia (Cluster Sets, Superséries Antagonistas e Myo-Reps). Halteres: carga de 1 halter. RIR anotado só na série mais pesada. Analise meu treino, aponte onde subir ou manter carga e qualquer sinal de estagnação.
 
+# Fatos calculados pelo app
+Contas exatas do GymApp em 14/12/2026. Use estes números, não recalcule.
+- Último treino: hoje (14/12); intervalo até o treino anterior: 3 dias.
+- Sem pausa recente (14 dias ou mais).
+- Frequência (últimos 13 dias): 6 de 6 treinos planejados (100%; meta 3 por semana).
+- Séries válidas por semana, por músculo (média de 2 semanas com treino; principal = 1, secundário = 0,5): Peito 4,5 · Costas 6 · Ombros 9 · Bíceps 10,5 · Tríceps 11 · Quadríceps 3 · Posterior de coxa 3 · Glúteos 3.
+
+## Próximo treino de cada exercício (motor de carga do app)
+Formato: nome | ações permitidas ao Coach | decisão do app | observações.
+- Desenvolvimento com Halteres | permitido: manter, reduzir | app: subir para 24 kg (Bateu a meta da última vez) | recorde 22 kg × 6 (recorde nunca muda); superou a melhor marca no último treino; dor: a nota do exercício fala de dor
+- Supino Inclinado com Halteres | permitido: manter, reduzir | app: manter 22 kg (meta não batida da última vez) | recorde 22 kg × 8 (recorde nunca muda); 1 sessão sem superar a melhor marca
+- Puxada Alta Pronada | permitido: subir, manter | app: subir para 47,5 kg (Bateu a meta da última vez) | recorde 45 kg × 8 (recorde nunca muda); 1 sessão sem superar a melhor marca
+- Elevação Lateral na Polia | permitido: subir, manter | app: subir para 12,5 kg (Bateu a meta da última vez) | recorde 10 kg × 15 (recorde nunca muda); superou a melhor marca no último treino
+
 # Treino de hoje
 ## Treino A — Ombros e Tronco — seg., 14 de dez. · 55 min · volume 3194 kg
 - Desenvolvimento com Halteres (3× (2+2+2) · micro 15s): 22kg×6 (3/3 blocos), 22kg×6 (3/3 blocos), 22kg×6 (3/3 blocos) · RIR 1 · ✅ meta batida · nota: senti dor na frente do ombro direito na descida, desde o último treino A

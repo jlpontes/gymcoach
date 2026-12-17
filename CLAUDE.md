@@ -32,7 +32,7 @@ npm test               # vitest com modelo simulado
 npm run tipos          # tsc -b (Worker e Node separados)
 npm run lint           # oxlint
 npm run cf-tipos       # regenera worker-configuration.d.ts depois de mudar wrangler.jsonc
-npm run avaliar        # 10 casos no modelo de verdade (gasta neurônios; precisa de wrangler login)
+npm run avaliar        # 13 casos no modelo de verdade (gasta neurônios; precisa de wrangler login)
 npm run dev            # wrangler dev (precisa de .dev.vars)
 npx wrangler deploy --dry-run   # confere o pacote sem publicar
 ```
@@ -43,7 +43,11 @@ npx wrangler deploy --dry-run   # confere o pacote sem publicar
 - Nomes de código, comentários, mensagens de erro e textos em **português**.
 - `src/app.ts` não importa nada da Cloudflare (testável no Node); `src/index.ts` liga as peças.
 - Prompt de sistema em `prompt/sistema.md`; conhecimento em `conhecimento/*.md`. Arquivo novo em
-  `conhecimento/` precisa ser importado em `src/sistema.ts` (um teste confere).
+  `conhecimento/` precisa ser importado em `src/sistema.ts` (um teste confere). Se ele só interessa a um
+  assunto (ex.: cluster), registre a condição em `SO_QUANDO` (`src/montar.ts`) para economizar neurônios.
+- A seção `# Fatos calculados pelo app` também é contrato com o GymApp: a linha de cada exercício
+  (`- Nome | permitido: ... | app: ... | ...`) é escrita em `src/domain/coachFacts.ts` lá e lida em
+  `src/fatos.ts` aqui. Mudou um lado? Mude o outro e regenere os casos (`avaliacao/gerador/`).
 - Limites fixos em `src/config.ts` (origem, 20/dia, 20 mil caracteres). O modelo é a variável `MODELO`
   do `wrangler.jsonc`.
 - O formato da resposta (`resumo`, `exercicios[{nome, acao, motivo}]`, `alertas`) e os `codigo` de erro

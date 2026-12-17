@@ -23,7 +23,16 @@ GymApp (iPhone)  ──POST /v1/analise──▶  Worker gymcoach  ──▶  Wo
 3. Monta a conversa com o **prompt de sistema** (`prompt/sistema.md`) e a **base de conhecimento**
    (`conhecimento/*.md`) e pergunta ao modelo.
 4. Confere a resposta: formato exato, só exercícios que existem no texto, nenhuma frase propondo
-   rebaixar recorde. Se vier errada, pede de novo uma vez.
+   rebaixar recorde e, se o app mandou os **fatos calculados**, só as ações que o app permite em cada
+   exercício. Se vier errada, pede de novo uma vez; se a IA insistir numa ação proibida, o código troca
+   pela ação do app e explica no motivo. Exercício esquecido entra com a decisão do app.
+
+### Fatos calculados pelo app
+
+O GymApp manda, antes dos treinos, uma seção `# Fatos calculados pelo app` com as contas que ele já faz:
+pausa, frequência, séries por semana por músculo, check-in do dia, lesões, peso e, por exercício, a
+decisão do motor de carga e as ações permitidas (ex.: `permitido: manter, reduzir` quando há dor).
+A IA explica e aconselha em cima disso; quem decide o que é permitido é o código.
 
 ### Resposta
 
@@ -58,11 +67,11 @@ Uma análise que falha (502 ou 503) não conta no limite de 20 por dia.
 
 | Caminho | O que é |
 |---|---|
-| `src/` | O código do Worker (`app.ts` atende os pedidos, `coach.ts` conversa com o modelo, `validacao.ts` confere entrada e saída) |
+| `src/` | O código do Worker (`app.ts` atende os pedidos, `coach.ts` conversa com o modelo, `validacao.ts` confere entrada e saída, `fatos.ts` lê os fatos calculados pelo app) |
 | `prompt/sistema.md` | As instruções do Coach, em português |
-| `conhecimento/` | Base de conhecimento: regras do dono, progressão dupla, RIR, volume semanal, cluster, myo-reps, superséries, volta de pausa, testosterona |
+| `conhecimento/` | Base de conhecimento com estudos citados: regras do dono, progressão dupla, RIR, volume semanal, cluster, myo-reps, superséries, volta de pausa, dor e lesão, testosterona e recuperação. Cada análise leva só os arquivos que interessam aos treinos (`src/montar.ts`) |
 | `test/` | Testes automáticos (com um modelo simulado, sem gastar nada) |
-| `avaliacao/` | Avaliação com o modelo de verdade: 10 casos fictícios, o que um bom treinador concluiria e a nota de cada modelo (`RESULTADO.md`) |
+| `avaliacao/` | Avaliação com o modelo de verdade: 13 casos fictícios, o que um bom treinador concluiria e a nota de cada modelo (`RESULTADO.md`). Os casos são gerados pelo próprio app (`avaliacao/gerador/`) |
 
 ## Comandos
 
@@ -73,7 +82,7 @@ npm ci              # instala exatamente o que está no package-lock
 npm test            # testes (modelo simulado)
 npm run tipos       # checagem de tipos
 npm run lint        # oxlint
-npm run avaliar     # roda os 10 casos no modelo de verdade e dá a nota (gasta neurônios)
+npm run avaliar     # roda os 13 casos no modelo de verdade e dá a nota (gasta neurônios)
 npm run dev         # servidor local (precisa de .dev.vars; veja .dev.vars.example)
 npm run deploy      # publica à mão (normalmente não precisa: o merge na main publica)
 ```

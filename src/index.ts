@@ -4,7 +4,7 @@
 import { DurableObject } from 'cloudflare:workers'
 import { tratar, type Ambiente } from './app.ts'
 import { consumir, devolver, type Consumo } from './limite.ts'
-import { SISTEMA } from './sistema.ts'
+import { sistemaPara } from './sistema.ts'
 
 type Segredos = { COACH_TOKEN?: string }
 
@@ -20,6 +20,6 @@ export class LimiteDiario extends DurableObject<Env> {
 
 export default {
   async fetch(req, env) {
-    return tratar(req, env as unknown as Ambiente, { sistema: SISTEMA, agora: Date.now() })
+    return tratar(req, env as unknown as Ambiente, { sistema: sistemaPara, agora: Date.now() })
   },
 } satisfies ExportedHandler<Env & Segredos>

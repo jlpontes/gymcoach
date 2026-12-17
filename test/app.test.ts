@@ -17,6 +17,18 @@ describe('POST /v1/analise', () => {
     expect(chamadas[0]?.modelo).toBe('@cf/openai/gpt-oss-120b')
   })
 
+  it('monta o prompt de sistema para cada texto de treinos', async () => {
+    const { ai, chamadas } = modeloSimulado(respostaBoa)
+    const vistos: string[] = []
+    const sistema = (contexto: string) => {
+      vistos.push(contexto)
+      return 'prompt sob medida'
+    }
+    await tratar(pedido({ contexto: CONTEXTO }), ambiente(ai), { ...deps, sistema })
+    expect(vistos).toEqual([CONTEXTO])
+    expect(JSON.stringify(chamadas[0]!.entrada)).toContain('prompt sob medida')
+  })
+
   it('usa o modelo configurado na variável MODELO', async () => {
     const { ai, chamadas } = modeloSimulado(respostaBoa)
     await tratar(pedido({ contexto: CONTEXTO }), ambiente(ai, { MODELO: '@cf/openai/gpt-oss-20b' }), deps)

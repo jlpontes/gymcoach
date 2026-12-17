@@ -5,6 +5,7 @@
 import prompt from '../prompt/sistema.md'
 import regrasDoDono from '../conhecimento/00-regras-do-dono.md'
 import clusterSets from '../conhecimento/cluster-sets.md'
+import dorELesao from '../conhecimento/dor-e-lesao.md'
 import myoReps from '../conhecimento/myo-reps.md'
 import progressaoDupla from '../conhecimento/progressao-dupla.md'
 import rir from '../conhecimento/rir.md'
@@ -17,6 +18,7 @@ import { montarSistema, type Arquivo } from './montar.ts'
 export const CONHECIMENTO: Arquivo[] = [
   { nome: '00-regras-do-dono.md', texto: regrasDoDono },
   { nome: 'cluster-sets.md', texto: clusterSets },
+  { nome: 'dor-e-lesao.md', texto: dorELesao },
   { nome: 'myo-reps.md', texto: myoReps },
   { nome: 'progressao-dupla.md', texto: progressaoDupla },
   { nome: 'rir.md', texto: rir },
@@ -26,4 +28,8 @@ export const CONHECIMENTO: Arquivo[] = [
   { nome: 'volume-semanal.md', texto: volumeSemanal },
 ]
 
+/** Prompt com toda a base (referência e testes). */
 export const SISTEMA = montarSistema(prompt, CONHECIMENTO)
+
+/** Prompt com só a parte da base que interessa a estes treinos (o que o Worker manda ao modelo). */
+export const sistemaPara = (contexto: string) => montarSistema(prompt, CONHECIMENTO, contexto)

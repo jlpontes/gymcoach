@@ -12,6 +12,24 @@ export const CONTEXTO = [
   '- [Supersérie B] Puxada Alta Pronada (3× 6-8): 40kg×8, 40kg×7, 40kg×6 · RIR 1',
 ].join('\n')
 
+/** O mesmo texto, com a seção de fatos que a versão nova do app manda (dor no ombro no check-in). */
+export const CONTEXTO_COM_FATOS = CONTEXTO.replace(
+  '# Treino de hoje',
+  [
+    '# Fatos calculados pelo app',
+    'Contas exatas do GymApp em 14/12/2026. Use estes números, não recalcule.',
+    '- Último treino: hoje (14/12); intervalo até o treino anterior: 3 dias.',
+    '- Check-in do treino em foco: Dor ou lesão · dor em: ombro.',
+    '',
+    '## Próximo treino de cada exercício (motor de carga do app)',
+    'Formato: nome | ações permitidas ao Coach | decisão do app | observações.',
+    '- Supino Inclinado com Halteres | permitido: manter, reduzir | app: subir para 22 kg (Bateu a meta da última vez) | recorde 20 kg × 8 (recorde nunca muda); dor: dor no check-in (ombro)',
+    '- Puxada Alta Pronada | permitido: manter, reduzir | app: manter 40 kg (meta não batida da última vez)',
+    '',
+    '# Treino de hoje',
+  ].join('\n'),
+)
+
 export const ANALISE_BOA: Analise = {
   resumo: 'Bom treino: o supino chegou ao topo da faixa em todas as séries.',
   exercicios: [

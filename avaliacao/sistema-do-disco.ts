@@ -4,10 +4,10 @@ import { montarSistema } from '../src/montar.ts'
 
 const RAIZ = join(import.meta.dirname, '..')
 
-/** O mesmo prompt de sistema do Worker, lido do disco (para a avaliação e os testes). */
-export function sistemaDoDisco(): string {
+/** O mesmo prompt de sistema do Worker, lido do disco (para a avaliação e os testes). Com `contexto`, só a base relevante. */
+export function sistemaDoDisco(contexto?: string): string {
   const prompt = readFileSync(join(RAIZ, 'prompt/sistema.md'), 'utf8')
-  return montarSistema(prompt, arquivosDeConhecimento())
+  return montarSistema(prompt, arquivosDeConhecimento(), contexto)
 }
 
 export function arquivosDeConhecimento() {

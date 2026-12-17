@@ -3,7 +3,7 @@
  */
 import { DurableObject } from 'cloudflare:workers'
 import { tratar, type Ambiente } from './app.ts'
-import { consumir, type Consumo } from './limite.ts'
+import { consumir, devolver, type Consumo } from './limite.ts'
 import { SISTEMA } from './sistema.ts'
 
 type Segredos = { COACH_TOKEN?: string }
@@ -12,6 +12,9 @@ type Segredos = { COACH_TOKEN?: string }
 export class LimiteDiario extends DurableObject<Env> {
   async consumir(dia: string, limite: number): Promise<Consumo> {
     return consumir(this.ctx.storage, dia, limite)
+  }
+  async devolver(dia: string): Promise<void> {
+    return devolver(this.ctx.storage, dia)
   }
 }
 

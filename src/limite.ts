@@ -19,6 +19,11 @@ export function segundosAteVirarODia(agora: number): number {
   return Math.ceil((DIA_MS - (((local % DIA_MS) + DIA_MS) % DIA_MS)) / 1000)
 }
 
+/** Segundos até a meia-noite UTC (21h em Brasília), quando a cota grátis do Workers AI volta. */
+export function segundosAteMeiaNoiteUtc(agora: number): number {
+  return Math.ceil((DIA_MS - (((agora % DIA_MS) + DIA_MS) % DIA_MS)) / 1000)
+}
+
 export interface Armazem {
   get<T>(chave: string): Promise<T | undefined>
   put<T>(chave: string, valor: T): Promise<void>
@@ -37,4 +42,11 @@ export async function consumir(armazem: Armazem, dia: string, limite: number): P
   if (usadas >= limite) return { permitido: false, usadas, limite }
   await armazem.put('contagem', { dia, usadas: usadas + 1 })
   return { permitido: true, usadas: usadas + 1, limite }
+}
+
+/** Devolve uma análise que falhou: o limite conta só as que deram certo. */
+export async function devolver(armazem: Armazem, dia: string): Promise<void> {
+  const salvo = await armazem.get<{ dia: string; usadas: number }>('contagem')
+  if (salvo?.dia !== dia || salvo.usadas <= 0) return
+  await armazem.put('contagem', { dia, usadas: salvo.usadas - 1 })
 }

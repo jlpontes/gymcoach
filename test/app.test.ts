@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { tratar, tokenConfere } from '../src/app.ts'
+import { cotaDaIaEsgotada, tratar, tokenConfere } from '../src/app.ts'
 import { LIMITE_DIARIO, MAX_CONTEXTO, ORIGEM_PERMITIDA } from '../src/config.ts'
 import { ambiente, ANALISE_BOA, CONTEXTO, modeloSimulado, pedido, TOKEN } from './simulados.ts'
 
@@ -157,6 +157,20 @@ describe('limite diário', () => {
     }
     expect((await tratar(pedido({ contexto: CONTEXTO }), env, deps)).status).toBe(200)
   })
+
+  it('análise que falhou não gasta o limite', async () => {
+    const { ai: quebrado } = modeloSimulado(new Error('3040: capacidade esgotada'))
+    const { ai: bom } = modeloSimulado(respostaBoa)
+    const env = ambiente(quebrado)
+    for (let i = 0; i < LIMITE_DIARIO + 5; i++) {
+      expect((await tratar(pedido({ contexto: CONTEXTO }), env, deps)).status).toBe(502)
+    }
+    env.AI = bom
+    for (let i = 0; i < LIMITE_DIARIO; i++) {
+      expect((await tratar(pedido({ contexto: CONTEXTO }), env, deps)).status).toBe(200)
+    }
+    expect((await tratar(pedido({ contexto: CONTEXTO }), env, deps)).status).toBe(429)
+  })
 })
 
 describe('falhas do modelo', () => {
@@ -165,6 +179,25 @@ describe('falhas do modelo', () => {
     const res = await tratar(pedido({ contexto: CONTEXTO }), ambiente(ai), deps)
     expect(res.status).toBe(502)
     expect(await res.json()).toMatchObject({ codigo: 'falha_do_modelo' })
+  })
+
+  it('cota grátis do Workers AI acabou: 503 cota_da_ia, com Retry-After até as 21h de Brasília', async () => {
+    const { ai, chamadas } = modeloSimulado(
+      new Error('4006: you have used up your daily free allocation of 10,000 neurons, please upgrade to Cloudflare\'s Workers Paid plan'),
+    )
+    const res = await tratar(pedido({ contexto: CONTEXTO }, { origem: ORIGEM_PERMITIDA }), ambiente(ai), deps)
+    expect(res.status).toBe(503)
+    expect(await res.json()).toEqual({ codigo: 'cota_da_ia', erro: 'A cota grátis de IA do dia acabou. Volta às 21h (horário de Brasília).' })
+    // 15h UTC: faltam 9 horas para a meia-noite UTC (21h em Brasília)
+    expect(res.headers.get('Retry-After')).toBe(String(9 * 3600))
+    expect(res.headers.get('Access-Control-Allow-Origin')).toBe(ORIGEM_PERMITIDA)
+    expect(chamadas).toHaveLength(1) // não insiste
+  })
+
+  it('reconhece o erro de cota da Cloudflare e nenhum outro', () => {
+    expect(cotaDaIaEsgotada(new Error('AiError: 4006: you have used up your daily free allocation'))).toBe(true)
+    expect(cotaDaIaEsgotada(new Error('3040: capacidade esgotada'))).toBe(false)
+    expect(cotaDaIaEsgotada(new Error('o modelo não devolveu uma análise válida'))).toBe(false)
   })
 
   it('modelo responde fora do formato duas vezes: 502', async () => {

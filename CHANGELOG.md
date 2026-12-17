@@ -2,6 +2,10 @@
 
 ## [Não lançado]
 
+- Quando a cota grátis de IA do dia acaba, o Coach responde `503` com `codigo: "cota_da_ia"` e
+  `Retry-After` até as 21h de Brasília, em vez do erro genérico.
+- Análise que falha não conta no limite de 20 por dia.
+
 - Primeira versão do Coach: `POST /v1/analise` recebe o texto dos treinos do GymApp e devolve
   resumo, ação por exercício (subir / manter / reduzir) e alertas.
 - Acesso só com token (`Authorization: Bearer`), CORS só para `https://jlpontes.github.io`,

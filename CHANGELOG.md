@@ -9,3 +9,7 @@
 - Prompt de sistema em português e base de conhecimento (regras do dono, progressão dupla, RIR, volume
   semanal, cluster sets, myo-reps, superséries, volta de pausa, testosterona).
 - Resposta conferida: formato exato, só exercícios que existem no texto e nenhuma frase que rebaixe recorde.
+- O nome do exercício volta limpo, igual ao do app, mesmo que o modelo copie `[Supersérie A]` ou a prescrição.
+- O prompt usa o `✅ meta batida` do app como regra para "subir".
+- Avaliação: 10 casos fictícios e `npm run avaliar` (nota e custo por modelo). gpt-oss-120b: 10 de 10,
+  ~US$ 0,0034 por análise (`avaliacao/RESULTADO.md`).

@@ -20,6 +20,8 @@ e pede confirmação antes de qualquer coisa que não dê para desfazer.
 5. **O Coach só aconselha** e **nunca rebaixa recorde**. As regras de progressão vêm de
    `conhecimento/00-regras-do-dono.md` (cópia de `docs/DECISOES.md` do GymApp): não mude sem ele pedir.
 6. **Antes de dizer que terminou**, rode e mostre: `npm test`, `npm run tipos` e `npm run lint`.
+   Se mexeu no prompt, na base de conhecimento ou na conferência da resposta, rode também
+   `npm run avaliar` e mostre a nota (mínimo 9 de 10). Atualize `avaliacao/RESULTADO.md`.
 
 ## Comandos
 
@@ -29,6 +31,7 @@ npm test               # vitest com modelo simulado
 npm run tipos          # tsc -b (Worker e Node separados)
 npm run lint           # oxlint
 npm run cf-tipos       # regenera worker-configuration.d.ts depois de mudar wrangler.jsonc
+npm run avaliar        # 10 casos no modelo de verdade (gasta neurônios; precisa de wrangler login)
 npm run dev            # wrangler dev (precisa de .dev.vars)
 npx wrangler deploy --dry-run   # confere o pacote sem publicar
 ```

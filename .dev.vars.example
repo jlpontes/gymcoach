@@ -1,0 +1,3 @@
+# Copie para .dev.vars (que NÃO vai para o git) para testar com `npm run dev`.
+# Em produção o token é um segredo do Worker: `npx wrangler secret put COACH_TOKEN`.
+COACH_TOKEN=troque-por-um-token-longo

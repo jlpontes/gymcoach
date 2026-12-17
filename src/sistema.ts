@@ -1,0 +1,29 @@
+/**
+ * Prompt de sistema + base de conhecimento, embutidos no Worker no deploy.
+ * Ao criar um arquivo novo em conhecimento/, importe-o aqui (um teste confere).
+ */
+import prompt from '../prompt/sistema.md'
+import regrasDoDono from '../conhecimento/00-regras-do-dono.md'
+import clusterSets from '../conhecimento/cluster-sets.md'
+import myoReps from '../conhecimento/myo-reps.md'
+import progressaoDupla from '../conhecimento/progressao-dupla.md'
+import rir from '../conhecimento/rir.md'
+import superseries from '../conhecimento/superseries.md'
+import testosterona from '../conhecimento/testosterona.md'
+import voltaDePausa from '../conhecimento/volta-de-pausa.md'
+import volumeSemanal from '../conhecimento/volume-semanal.md'
+import { montarSistema, type Arquivo } from './montar.ts'
+
+export const CONHECIMENTO: Arquivo[] = [
+  { nome: '00-regras-do-dono.md', texto: regrasDoDono },
+  { nome: 'cluster-sets.md', texto: clusterSets },
+  { nome: 'myo-reps.md', texto: myoReps },
+  { nome: 'progressao-dupla.md', texto: progressaoDupla },
+  { nome: 'rir.md', texto: rir },
+  { nome: 'superseries.md', texto: superseries },
+  { nome: 'testosterona.md', texto: testosterona },
+  { nome: 'volta-de-pausa.md', texto: voltaDePausa },
+  { nome: 'volume-semanal.md', texto: volumeSemanal },
+]
+
+export const SISTEMA = montarSistema(prompt, CONHECIMENTO)

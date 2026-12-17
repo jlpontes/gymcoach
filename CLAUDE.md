@@ -1,0 +1,47 @@
+# gymcoach — instruções para sessões do Claude
+
+API do **Coach** (Cloudflare Worker + Workers AI) chamada pelo GymApp (`jlpontes/gymapp`).
+O dono (`jlpontes`) **não programa**: você toma as decisões técnicas, explica em **português simples**
+e pede confirmação antes de qualquer coisa que não dê para desfazer.
+
+## Regras invioláveis
+
+1. **Commits só no nome dele**: `jlpontes <139810072+jlpontes@users.noreply.github.com>`.
+   Sem `Co-Authored-By`, sem linhas de sessão, sem menção ao Claude na mensagem do commit.
+   Configure antes do primeiro commit:
+   `git config user.name jlpontes && git config user.email 139810072+jlpontes@users.noreply.github.com`
+2. **Segredos nunca no repositório.** O `COACH_TOKEN` vive só como segredo do Worker
+   (`npx wrangler secret put COACH_TOKEN`) e no app Senhas do dono. `.dev.vars` está no `.gitignore`.
+   Nunca imprima o token em log, teste, commit ou PR.
+3. **Pergunte antes de**: publicar (`wrangler deploy`), trocar o modelo em produção, mudar o limite diário,
+   a origem permitida ou o formato da resposta (o GymApp depende dele), apagar branches, reescrever
+   histórico, adicionar serviço externo ou dependência com licença incompatível com Apache-2.0.
+4. **Trabalhe em branch e abra PR.** Ele aprova e faz o merge.
+5. **O Coach só aconselha** e **nunca rebaixa recorde**. As regras de progressão vêm de
+   `conhecimento/00-regras-do-dono.md` (cópia de `docs/DECISOES.md` do GymApp): não mude sem ele pedir.
+6. **Antes de dizer que terminou**, rode e mostre: `npm test`, `npm run tipos` e `npm run lint`.
+
+## Comandos
+
+```bash
+npm ci                 # instala
+npm test               # vitest com modelo simulado
+npm run tipos          # tsc -b (Worker e Node separados)
+npm run lint           # oxlint
+npm run cf-tipos       # regenera worker-configuration.d.ts depois de mudar wrangler.jsonc
+npm run dev            # wrangler dev (precisa de .dev.vars)
+npx wrangler deploy --dry-run   # confere o pacote sem publicar
+```
+
+## Convenções
+
+- TypeScript estrito, imports com extensão `.ts` (o Node roda os scripts sem compilar).
+- Nomes de código, comentários, mensagens de erro e textos em **português**.
+- `src/app.ts` não importa nada da Cloudflare (testável no Node); `src/index.ts` liga as peças.
+- Prompt de sistema em `prompt/sistema.md`; conhecimento em `conhecimento/*.md`. Arquivo novo em
+  `conhecimento/` precisa ser importado em `src/sistema.ts` (um teste confere).
+- Limites fixos em `src/config.ts` (origem, 20/dia, 20 mil caracteres). O modelo é a variável `MODELO`
+  do `wrangler.jsonc`.
+- O formato da resposta (`resumo`, `exercicios[{nome, acao, motivo}]`, `alertas`) e os `codigo` de erro
+  são contrato com o GymApp (`docs/COACH.md` lá). Mudou? Atualize os dois lados.
+- Registre mudanças visíveis em `CHANGELOG.md`.

@@ -9,3 +9,4 @@ node_modules
 .DS_Store
 avaliacao/resultados/*.json
 !avaliacao/resultados/.gitkeep
+dist

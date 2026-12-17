@@ -13,10 +13,11 @@ e pede confirmação antes de qualquer coisa que não dê para desfazer.
 2. **Segredos nunca no repositório.** O `COACH_TOKEN` vive só como segredo do Worker
    (`npx wrangler secret put COACH_TOKEN`) e no app Senhas do dono. `.dev.vars` está no `.gitignore`.
    Nunca imprima o token em log, teste, commit ou PR.
-3. **Pergunte antes de**: publicar (`wrangler deploy`), trocar o modelo em produção, mudar o limite diário,
+3. **Cada merge na `main` publica o Coach** (`.github/workflows/deploy.yml`). **Pergunte antes de**: publicar à mão (`wrangler deploy`), trocar o modelo em produção, mudar o limite diário,
    a origem permitida ou o formato da resposta (o GymApp depende dele), apagar branches, reescrever
    histórico, adicionar serviço externo ou dependência com licença incompatível com Apache-2.0.
-4. **Trabalhe em branch e abra PR.** Ele aprova e faz o merge.
+4. **Trabalhe em branch e abra PR** com base na `main` (PR em cima de outro PR some do caminho quando o de baixo entra).
+   Ele aprova e faz o merge.
 5. **O Coach só aconselha** e **nunca rebaixa recorde**. As regras de progressão vêm de
    `conhecimento/00-regras-do-dono.md` (cópia de `docs/DECISOES.md` do GymApp): não mude sem ele pedir.
 6. **Antes de dizer que terminou**, rode e mostre: `npm test`, `npm run tipos` e `npm run lint`.

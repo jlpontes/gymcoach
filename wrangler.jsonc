@@ -16,6 +16,7 @@
   "migrations": [{ "tag": "v1", "new_sqlite_classes": ["LimiteDiario"] }],
   // O prompt e a base de conhecimento (arquivos .md) vão junto com o código, como texto
   "rules": [{ "type": "Text", "globs": ["**/*.md"], "fallthrough": true }],
-  // Registra só erros e números; o texto dos treinos nunca é gravado em log
-  "observability": { "enabled": true }
+  // Só as mensagens de erro do próprio código (console.error). Os registros automáticos de cada
+  // chamada ficam desligados: eles podem guardar cabeçalhos, e o token nunca deve ir para um log.
+  "observability": { "enabled": true, "logs": { "invocation_logs": false } }
 }

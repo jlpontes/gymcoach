@@ -135,7 +135,7 @@ async function main() {
       if (nota < 9) algumAbaixo = true
 
       console.log(`\nNota: ${brl(nota, 1)} de 10 (${aprovadas}/${execs.length} casos) · ${brl(segundos, 1)} s por análise`)
-      if (c) {
+      if (c && comUso.length) {
         console.log(
           `Tokens por análise: ~${Math.round(entrada)} de entrada + ~${Math.round(saida)} de saída${comUso.some((e) => e.usoEstimado) ? ' (estimado: o modelo não informou)' : ''}`,
         )

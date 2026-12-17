@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { normalizar, propoeRebaixarRecorde, validarEntrada, validarSaida } from '../src/validacao.ts'
+import { nomeCanonico, nomesDeExercicios, normalizar, propoeRebaixarRecorde, validarEntrada, validarSaida } from '../src/validacao.ts'
 import { ANALISE_BOA, CONTEXTO } from './simulados.ts'
 
 describe('validarEntrada', () => {
@@ -45,7 +45,21 @@ describe('validarSaida', () => {
       },
       CONTEXTO,
     )
-    expect(r.ok && r.valor.exercicios).toEqual([{ nome: 'puxada alta pronada', acao: 'manter', motivo: 'ok' }])
+    expect(r.ok && r.valor.exercicios).toEqual([{ nome: 'Puxada Alta Pronada', acao: 'manter', motivo: 'ok' }])
+  })
+
+  it('devolve o nome limpo mesmo se o modelo copiar o marcador de supersérie ou a prescrição', () => {
+    const r = validarSaida(
+      {
+        ...ANALISE_BOA,
+        exercicios: [
+          { nome: '[Supersérie A] Supino Inclinado com Halteres', acao: 'subir', motivo: 'ok' },
+          { nome: 'Puxada Alta Pronada (3× 6-8)', acao: 'manter', motivo: 'ok' },
+        ],
+      },
+      CONTEXTO,
+    )
+    expect(r.ok && r.valor.exercicios.map((e) => e.nome)).toEqual(['Supino Inclinado com Halteres', 'Puxada Alta Pronada'])
   })
 
   it('corta textos longos', () => {
@@ -84,5 +98,26 @@ describe('propoeRebaixarRecorde', () => {
 describe('normalizar', () => {
   it('ignora acentos, maiúsculas e espaços', () => {
     expect(normalizar('  Elevação   LATERAL ')).toBe('elevacao lateral')
+  })
+})
+
+describe('nomes dos exercícios', () => {
+  const texto = [
+    '- Cadeirinha na Parede (Wall Sit) (2× 40s): 40s, 40s',
+    '- Leg Press 45° (Pés Altos) (3× (3+3+3) · micro 15s): 160kg×9 (3/3 blocos) · RIR 0',
+    '- [Supersérie B] Tríceps Francês (4× 8-10): 14kg×10 · RIR 1',
+    '- [Supersérie B] Tríceps Francês (4× 8-10): 14kg×9 · RIR 1',
+  ].join('\n')
+  const nomes = nomesDeExercicios(texto)
+
+  it('lê os nomes do texto do GymApp, com parênteses que fazem parte do nome', () => {
+    expect(nomes).toEqual(['Cadeirinha na Parede (Wall Sit)', 'Leg Press 45° (Pés Altos)', 'Tríceps Francês'])
+  })
+  it('reconhece o nome com prescrição, marcador ou outra caixa, e recusa nome inventado', () => {
+    expect(nomeCanonico('Leg Press 45° (Pés Altos) (3× (3+3+3) · micro 15s)', nomes)).toBe('Leg Press 45° (Pés Altos)')
+    expect(nomeCanonico('[Supersérie B] triceps frances', nomes)).toBe('Tríceps Francês')
+    expect(nomeCanonico('Cadeirinha na Parede (Wall Sit)', nomes)).toBe('Cadeirinha na Parede (Wall Sit)')
+    expect(nomeCanonico('Leg Press', nomes)).toBeNull()
+    expect(nomeCanonico('Agachamento', nomes)).toBeNull()
   })
 })

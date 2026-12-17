@@ -76,6 +76,30 @@ export function textosDaAnalise(a: Analise): string[] {
   return [a.resumo, ...a.exercicios.map((e) => e.motivo), ...a.alertas]
 }
 
+// Linha de exercício do GymApp: "- [Supersérie A] Nome (3× 6-8): ..." (o nome pode ter parênteses).
+const LINHA_DE_EXERCICIO = /^- (?:\[Supers[ée]rie [A-Z]\] )?(.+?) \(\d+× [^\n]*?\): /gm
+const MARCADOR_DE_SUPERSERIE = /^\[\s*supers[ée]rie\s+[a-z]\s*\]\s*/i
+
+/** Nomes dos exercícios que aparecem no texto do GymApp, sem repetição. */
+export function nomesDeExercicios(contexto: string): string[] {
+  return [...new Set([...contexto.matchAll(LINHA_DE_EXERCICIO)].map((m) => m[1]!.trim()))]
+}
+
+/**
+ * O nome do exercício como o app escreve, mesmo que o modelo tenha copiado junto o marcador
+ * "[Supersérie A]" ou a prescrição "(3× 6-8)". Devolve null se não for nenhum exercício do texto.
+ */
+export function nomeCanonico(nome: string, conhecidos: string[]): string | null {
+  const chave = normalizar(nome.replace(MARCADOR_DE_SUPERSERIE, ''))
+  let melhor: string | null = null
+  for (const n of conhecidos) {
+    const k = normalizar(n)
+    const casa = chave === k || chave.startsWith(`${k} (`)
+    if (casa && (!melhor || n.length > melhor.length)) melhor = n
+  }
+  return melhor
+}
+
 /**
  * Confere o JSON do modelo e devolve uma análise limpa:
  * - formato e tipos exatos (campos extras são descartados, textos longos são cortados);
@@ -94,6 +118,7 @@ export function validarSaida(bruto: unknown, contexto: string): Resultado<Analis
   if (!Array.isArray(r.alertas)) erros.push('"alertas" precisa ser uma lista de textos')
 
   const contextoNorm = normalizar(contexto)
+  const conhecidos = nomesDeExercicios(contexto)
   const exercicios: ExercicioAnalisado[] = []
   const vistos = new Set<string>()
   if (Array.isArray(r.exercicios)) {
@@ -105,10 +130,13 @@ export function validarSaida(bruto: unknown, contexto: string): Resultado<Analis
       if (!ACOES.includes(acao as Acao)) erros.push(`exercicios[${i}].acao deve ser "subir", "manter" ou "reduzir"`)
       if (!textoNaoVazio(e.motivo)) erros.push(`exercicios[${i}].motivo vazio`)
       if (!textoNaoVazio(e.nome) || !ACOES.includes(acao as Acao) || !textoNaoVazio(e.motivo)) return
-      const nome = cortar(e.nome, MAX.nome)
+      // No formato do GymApp, o nome precisa ser de um exercício do texto (e volta limpo);
+      // em outro texto, basta aparecer nele.
+      const canonico = conhecidos.length ? nomeCanonico(e.nome, conhecidos) : e.nome.trim()
+      if (!canonico) return // nome inventado: descarta só esse item
+      const nome = cortar(canonico, MAX.nome)
       const chave = normalizar(nome)
-      // nome inventado ou repetido: descarta só esse item
-      if (!contextoNorm.includes(chave) || vistos.has(chave)) return
+      if (!contextoNorm.includes(chave) || vistos.has(chave)) return // inventado ou repetido
       vistos.add(chave)
       exercicios.push({ nome, acao: acao as Acao, motivo: cortar(e.motivo, MAX.motivo) })
     })

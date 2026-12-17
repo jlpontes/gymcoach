@@ -59,6 +59,7 @@ Todo erro vem como `{ "erro": "mensagem em português", "codigo": "..." }`:
 | `prompt/sistema.md` | As instruções do Coach, em português |
 | `conhecimento/` | Base de conhecimento: regras do dono, progressão dupla, RIR, volume semanal, cluster, myo-reps, superséries, volta de pausa, testosterona |
 | `test/` | Testes automáticos (com um modelo simulado, sem gastar nada) |
+| `avaliacao/` | Avaliação com o modelo de verdade: 10 casos fictícios, o que um bom treinador concluiria e a nota de cada modelo (`RESULTADO.md`) |
 
 ## Comandos
 
@@ -69,6 +70,7 @@ npm ci              # instala exatamente o que está no package-lock
 npm test            # testes (modelo simulado)
 npm run tipos       # checagem de tipos
 npm run lint        # oxlint
+npm run avaliar     # roda os 10 casos no modelo de verdade e dá a nota (gasta neurônios)
 npm run dev         # servidor local (precisa de .dev.vars; veja .dev.vars.example)
 npm run deploy      # publica na Cloudflare (só com o ok do dono)
 ```
@@ -82,12 +84,14 @@ npm run deploy      # publica na Cloudflare (só com o ok do dono)
 
 ## Trocar o modelo
 
-Mude `MODELO` em `wrangler.jsonc` e publique de novo. A lista de modelos está em https://developers.cloudflare.com/workers-ai/models/.
+Rode antes `npm run avaliar -- --modelos @cf/...` e só troque se a nota for 9 de 10 ou mais.
+Depois mude `MODELO` em `wrangler.jsonc` e publique de novo. A lista de modelos está em https://developers.cloudflare.com/workers-ai/models/.
 
 ## Custos e privacidade
 
-- Workers AI cobra em "neurônios"; o plano gratuito dá 10 mil por dia. O limite de 20 por dia mantém o uso
-  dentro do gratuito.
+- Workers AI cobra em "neurônios"; o plano gratuito dá 10 mil por dia. Uma análise com o gpt-oss-120b
+  gasta ~312 neurônios (≈ US$ 0,0034), então o limite de 20 por dia cabe no gratuito
+  (detalhes em `avaliacao/RESULTADO.md`).
 - O texto dos treinos não é gravado: não há banco de dados, e os registros (logs) guardam só erros e
   números. Os modelos usados têm "retenção zero" na Cloudflare.
 - O texto dos treinos não tem nome, e-mail ou outro dado pessoal.

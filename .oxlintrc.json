@@ -1,0 +1,8 @@
+{
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "plugins": ["typescript", "oxc", "unicorn"],
+  "ignorePatterns": ["worker-configuration.d.ts"],
+  "rules": {
+    "no-console": ["warn", { "allow": ["error", "log"] }]
+  }
+}

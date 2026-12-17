@@ -1,0 +1,93 @@
+# gymcoach — o Coach do GymApp
+
+Uma API pequena que lê o texto dos seus treinos (o mesmo que o GymApp copia em "Analisar com Claude")
+e devolve uma análise curta: o que subir, manter ou reduzir em cada exercício, e alertas.
+
+- Roda na **Cloudflare** (Workers), de graça dentro do limite do plano gratuito.
+- Usa um **modelo de IA aberto** do Workers AI (hoje `@cf/openai/gpt-oss-120b`; dá para trocar).
+- O Coach segue as regras de progressão do dono do GymApp e **nunca rebaixa recorde**.
+- Só **aconselha**: quem decide a carga é você, no dia. O GymApp não muda nada sozinho.
+- Código aberto, licença **Apache-2.0** (arquivo `LICENSE`).
+
+## Como funciona
+
+```
+GymApp (iPhone)  ──POST /v1/analise──▶  Worker gymcoach  ──▶  Workers AI (modelo aberto)
+   texto dos treinos + token                confere token, tamanho e limite do dia
+                     ◀── JSON: resumo, exercícios (subir/manter/reduzir), alertas ──
+```
+
+1. O app manda `{ "contexto": "texto dos treinos" }` com o cabeçalho `Authorization: Bearer <token>`.
+2. O Worker confere: token certo, site permitido (só `https://jlpontes.github.io`), tamanho
+   (até 20 mil caracteres) e o limite de **20 análises por dia** (dia de Brasília).
+3. Monta a conversa com o **prompt de sistema** (`prompt/sistema.md`) e a **base de conhecimento**
+   (`conhecimento/*.md`) e pergunta ao modelo.
+4. Confere a resposta: formato exato, só exercícios que existem no texto, nenhuma frase propondo
+   rebaixar recorde. Se vier errada, pede de novo uma vez.
+
+### Resposta
+
+```json
+{
+  "resumo": "Bom treino: supino no topo da faixa nas 3 séries.",
+  "exercicios": [
+    { "nome": "Supino Inclinado com Halteres", "acao": "subir", "motivo": "3×8 com RIR 1: suba 2 kg por halter." },
+    { "nome": "Puxada Alta Pronada", "acao": "manter", "motivo": "Faltam 1 e 2 repetições nas duas últimas séries." }
+  ],
+  "alertas": []
+}
+```
+
+### Erros
+
+Todo erro vem como `{ "erro": "mensagem em português", "codigo": "..." }`:
+
+| Situação | Status | `codigo` |
+|---|---|---|
+| Sem token ou token errado | 401 | `nao_autorizado` |
+| Chamado de outro site | 403 | `origem_nao_permitida` |
+| Texto grande demais | 413 | `entrada_grande` |
+| Corpo inválido | 400 | `entrada_invalida` |
+| Passou de 20 análises no dia | 429 (com `Retry-After`) | `limite_diario` |
+| O modelo falhou ou respondeu fora do formato | 502 | `falha_do_modelo` |
+
+## O que tem em cada pasta
+
+| Caminho | O que é |
+|---|---|
+| `src/` | O código do Worker (`app.ts` atende os pedidos, `coach.ts` conversa com o modelo, `validacao.ts` confere entrada e saída) |
+| `prompt/sistema.md` | As instruções do Coach, em português |
+| `conhecimento/` | Base de conhecimento: regras do dono, progressão dupla, RIR, volume semanal, cluster, myo-reps, superséries, volta de pausa, testosterona |
+| `test/` | Testes automáticos (com um modelo simulado, sem gastar nada) |
+
+## Comandos
+
+Precisa do Node 24 ou mais novo.
+
+```bash
+npm ci              # instala exatamente o que está no package-lock
+npm test            # testes (modelo simulado)
+npm run tipos       # checagem de tipos
+npm run lint        # oxlint
+npm run dev         # servidor local (precisa de .dev.vars; veja .dev.vars.example)
+npm run deploy      # publica na Cloudflare (só com o ok do dono)
+```
+
+## Publicar (uma vez)
+
+1. `npx wrangler login` (abre o navegador para entrar na conta da Cloudflare).
+2. Gere um token longo e cadastre como segredo: `npx wrangler secret put COACH_TOKEN`.
+   O token **nunca** vai para um arquivo do repositório.
+3. `npm run deploy`. O endereço fica `https://gymcoach.<sua-conta>.workers.dev/v1/analise`.
+
+## Trocar o modelo
+
+Mude `MODELO` em `wrangler.jsonc` e publique de novo. A lista de modelos está em https://developers.cloudflare.com/workers-ai/models/.
+
+## Custos e privacidade
+
+- Workers AI cobra em "neurônios"; o plano gratuito dá 10 mil por dia. O limite de 20 por dia mantém o uso
+  dentro do gratuito.
+- O texto dos treinos não é gravado: não há banco de dados, e os registros (logs) guardam só erros e
+  números. Os modelos usados têm "retenção zero" na Cloudflare.
+- O texto dos treinos não tem nome, e-mail ou outro dado pessoal.

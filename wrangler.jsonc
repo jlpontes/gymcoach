@@ -1,0 +1,21 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "gymcoach",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-01",
+  // Workers AI: o modelo que analisa os treinos
+  "ai": { "binding": "AI" },
+  "vars": {
+    // Troque o modelo aqui (lista em https://developers.cloudflare.com/workers-ai/models/)
+    "MODELO": "@cf/openai/gpt-oss-120b"
+  },
+  // Contador do limite diário (um só, exato, sem custo no plano gratuito)
+  "durable_objects": {
+    "bindings": [{ "name": "LIMITE", "class_name": "LimiteDiario" }]
+  },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["LimiteDiario"] }],
+  // O prompt e a base de conhecimento (arquivos .md) vão junto com o código, como texto
+  "rules": [{ "type": "Text", "globs": ["**/*.md"], "fallthrough": true }],
+  // Registra só erros e números; o texto dos treinos nunca é gravado em log
+  "observability": { "enabled": true }
+}

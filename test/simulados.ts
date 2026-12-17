@@ -1,5 +1,5 @@
 import type { Ambiente } from '../src/app.ts'
-import { consumir, type Armazem } from '../src/limite.ts'
+import { consumir, devolver, type Armazem } from '../src/limite.ts'
 import type { Analise, ModeloIA } from '../src/tipos.ts'
 
 /** Texto no formato do GymApp (src/lib/coach.ts), curto, para os testes. */
@@ -58,7 +58,7 @@ export function ambiente(ai: ModeloIA, extras: Partial<Ambiente> = {}): Ambiente
     MODELO: '@cf/openai/gpt-oss-120b',
     LIMITE: {
       idFromName: (nome) => nome,
-      get: () => ({ consumir: (dia, limite) => consumir(armazem, dia, limite) }),
+      get: () => ({ consumir: (dia, limite) => consumir(armazem, dia, limite), devolver: (dia) => devolver(armazem, dia) }),
     },
     ...extras,
   }

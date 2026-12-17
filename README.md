@@ -19,7 +19,7 @@ GymApp (iPhone)  ──POST /v1/analise──▶  Worker gymcoach  ──▶  Wo
 
 1. O app manda `{ "contexto": "texto dos treinos" }` com o cabeçalho `Authorization: Bearer <token>`.
 2. O Worker confere: token certo, site permitido (só `https://jlpontes.github.io`), tamanho
-   (até 20 mil caracteres) e o limite de **20 análises por dia** (dia de Brasília).
+   (até 20 mil caracteres) e o limite de **20 análises por dia** (dia de Brasília; só contam as que deram certo).
 3. Monta a conversa com o **prompt de sistema** (`prompt/sistema.md`) e a **base de conhecimento**
    (`conhecimento/*.md`) e pergunta ao modelo.
 4. Confere a resposta: formato exato, só exercícios que existem no texto, nenhuma frase propondo
@@ -50,6 +50,9 @@ Todo erro vem como `{ "erro": "mensagem em português", "codigo": "..." }`:
 | Corpo inválido | 400 | `entrada_invalida` |
 | Passou de 20 análises no dia | 429 (com `Retry-After`) | `limite_diario` |
 | O modelo falhou ou respondeu fora do formato | 502 | `falha_do_modelo` |
+| A cota grátis de IA do dia acabou (volta às 21h de Brasília) | 503 (com `Retry-After`) | `cota_da_ia` |
+
+Uma análise que falha (502 ou 503) não conta no limite de 20 por dia.
 
 ## O que tem em cada pasta
 

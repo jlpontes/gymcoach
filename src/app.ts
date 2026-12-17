@@ -1,6 +1,6 @@
 import { analisar, ErroDoModelo } from './coach.ts'
 import { LIMITE_DIARIO, MAX_CORPO, MODELO_PADRAO, ORIGEM_PERMITIDA } from './config.ts'
-import { diaEmBrasilia, segundosAteVirarODia, type Consumo } from './limite.ts'
+import { diaEmBrasilia, segundosAteMeiaNoiteUtc, segundosAteVirarODia, type Consumo } from './limite.ts'
 import type { ModeloIA } from './tipos.ts'
 import { validarEntrada } from './validacao.ts'
 
@@ -9,7 +9,7 @@ export interface Ambiente {
   AI: ModeloIA
   COACH_TOKEN?: string
   MODELO?: string
-  LIMITE: { idFromName(nome: string): unknown; get(id: never): { consumir(dia: string, limite: number): Promise<Consumo> } }
+  LIMITE: { idFromName(nome: string): unknown; get(id: never): { consumir(dia: string, limite: number): Promise<Consumo>; devolver(dia: string): Promise<void> } }
 }
 
 export interface Dependencias {
@@ -28,6 +28,7 @@ export type CodigoDeErro =
   | 'entrada_invalida'
   | 'limite_diario'
   | 'falha_do_modelo'
+  | 'cota_da_ia'
   | 'nao_configurado'
 
 function cabecalhosCors(origem: string | null): Record<string, string> {
@@ -68,6 +69,15 @@ export async function tokenConfere(recebido: string, esperado: string): Promise<
   let diferenca = 0
   for (let i = 0; i < x.length; i++) diferenca |= x[i]! ^ y[i]!
   return diferenca === 0
+}
+
+/**
+ * A Cloudflare recusa com "4006: you have used up your daily free allocation of 10,000 neurons"
+ * quando a cota grátis do dia do Workers AI acaba. Ela volta à meia-noite UTC.
+ */
+export function cotaDaIaEsgotada(e: unknown): boolean {
+  const msg = e instanceof Error ? e.message : String(e)
+  return /\b4006\b|daily free allocation/i.test(msg)
 }
 
 function tokenDoCabecalho(req: Request): string | null {
@@ -134,7 +144,8 @@ export async function tratar(req: Request, env: Ambiente, deps: Dependencias): P
 
   // Conta só pedidos autorizados e válidos: quem não tem o token não gasta o limite
   const contador = env.LIMITE.get(env.LIMITE.idFromName('global') as never)
-  const consumo = await contador.consumir(diaEmBrasilia(deps.agora), LIMITE_DIARIO)
+  const dia = diaEmBrasilia(deps.agora)
+  const consumo = await contador.consumir(dia, LIMITE_DIARIO)
   if (!consumo.permitido) {
     return erro('limite_diario', `Limite de ${consumo.limite} análises por dia atingido. Volta à meia-noite (Brasília).`, 429, origem, {
       'Retry-After': String(segundosAteVirarODia(deps.agora)),
@@ -150,6 +161,13 @@ export async function tratar(req: Request, env: Ambiente, deps: Dependencias): P
     })
     return json(analise, 200, origem)
   } catch (e) {
+    // A análise não saiu: não conta no limite do dia
+    await contador.devolver(dia).catch(() => {})
+    if (cotaDaIaEsgotada(e)) {
+      return erro('cota_da_ia', 'A cota grátis de IA do dia acabou. Volta às 21h (horário de Brasília).', 503, origem, {
+        'Retry-After': String(segundosAteMeiaNoiteUtc(deps.agora)),
+      })
+    }
     // Só o tipo do erro vai para o log; o texto dos treinos nunca
     const detalhes = e instanceof ErroDoModelo ? e.detalhes.join('; ') : (e as Error).name
     console.error(`falha do modelo: ${(e as Error).message} (${detalhes})`)

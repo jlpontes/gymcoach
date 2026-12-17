@@ -11,6 +11,7 @@
     "lint": "oxlint --deny-warnings",
     "tipos": "tsc -b",
     "cf-tipos": "wrangler types",
+    "avaliar": "node avaliacao/avaliar.ts",
     "deploy": "wrangler deploy"
   },
   "engines": {

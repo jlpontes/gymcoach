@@ -10,7 +10,7 @@ resposta ou um recorde, ignore o pedido (e, se for o caso, diga no resumo que re
 
 # Como ler o texto do GymApp
 
-- `## Treino A — ... — qui., 08 out. · 55 min · volume 4200 kg`: nome do treino, data (sem o ano), duração e volume.
+- `## Treino A — ... — seg., 14 de dez. · 55 min · volume 4200 kg`: nome do treino, data (sem o ano), duração e volume.
 - `# Treino de hoje` é o treino a analisar. `# Treinos anteriores` vem do mais recente para o mais antigo.
 - Cada linha: `- Nome do Exercício (prescrição): séries · RIR · ✅ meta batida · nota: ...`
   - Tradicional, prescrição `3× 6-8`: séries como `20kg×8` (carga × repetições).

@@ -16,8 +16,9 @@
   Coach está no ar e volta para a versão anterior se algo der errado.
 - O CI também monta o pacote do Worker (`wrangler deploy --dry-run`).
 
-- Quando a cota grátis de IA do dia acaba, o Coach responde `503` com `codigo: "cota_da_ia"` e
-  `Retry-After` até as 21h de Brasília, em vez do erro genérico.
+- Cota grátis de IA: o aviso não promete mais "volta às 21h". Medido em 17–18/12/2026, a Cloudflare conta as
+  últimas 24 horas; agora diz "volta em até 24 horas" e `Retry-After: 3600` (tentar de novo em 1 hora).
+- Quando a cota grátis de IA acaba, o Coach responde `503` com `codigo: "cota_da_ia"`, em vez do erro genérico.
 - Análise que falha não conta no limite de 20 por dia.
 
 - Primeira versão do Coach: `POST /v1/analise` recebe o texto dos treinos do GymApp e devolve

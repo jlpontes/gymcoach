@@ -23,6 +23,11 @@ e pede confirmação antes de qualquer coisa que não dê para desfazer.
 6. **Antes de dizer que terminou**, rode e mostre: `npm test`, `npm run tipos` e `npm run lint`.
    Se mexeu no prompt, na base de conhecimento ou na conferência da resposta, rode também
    `npm run avaliar` e mostre a nota (mínimo 9 de 10). Atualize `avaliacao/RESULTADO.md`.
+7. **A cota grátis de IA é da conta toda: 10 mil neurônios nas últimas 24 horas** (não volta num horário fixo;
+   em 17/12/2026 os testes gastaram tudo e o Coach do dono ficou parado ~24 h). Cada análise gasta ~330.
+   A avaliação gasta ~330 por caso: rode **um só modelo**, **no máximo uma avaliação completa a cada 24 h**,
+   e para repetir depois de um ajuste, rode só os casos que falharam. Deixe sempre cota para o dono
+   (pelo menos ~5 mil). Nunca compare vários modelos no mesmo dia sem ele concordar.
 
 ## Comandos
 
@@ -32,7 +37,7 @@ npm test               # vitest com modelo simulado
 npm run tipos          # tsc -b (Worker e Node separados)
 npm run lint           # oxlint
 npm run cf-tipos       # regenera worker-configuration.d.ts depois de mudar wrangler.jsonc
-npm run avaliar        # 13 casos no modelo de verdade (gasta neurônios; precisa de wrangler login)
+npm run avaliar        # 13 casos no modelo de verdade (gasta ~335 neurônios por caso; ver regra 7; precisa de wrangler login)
 npm run dev            # wrangler dev (precisa de .dev.vars)
 npx wrangler deploy --dry-run   # confere o pacote sem publicar
 ```

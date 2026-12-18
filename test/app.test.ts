@@ -193,15 +193,14 @@ describe('falhas do modelo', () => {
     expect(await res.json()).toMatchObject({ codigo: 'falha_do_modelo' })
   })
 
-  it('cota grátis do Workers AI acabou: 503 cota_da_ia, com Retry-After até as 21h de Brasília', async () => {
+  it('cota grátis do Workers AI acabou: 503 cota_da_ia, sem prometer horário fixo (tentar de novo em 1 hora)', async () => {
     const { ai, chamadas } = modeloSimulado(
       new Error('4006: you have used up your daily free allocation of 10,000 neurons, please upgrade to Cloudflare\'s Workers Paid plan'),
     )
     const res = await tratar(pedido({ contexto: CONTEXTO }, { origem: ORIGEM_PERMITIDA }), ambiente(ai), deps)
     expect(res.status).toBe(503)
-    expect(await res.json()).toEqual({ codigo: 'cota_da_ia', erro: 'A cota grátis de IA do dia acabou. Volta às 21h (horário de Brasília).' })
-    // 15h UTC: faltam 9 horas para a meia-noite UTC (21h em Brasília)
-    expect(res.headers.get('Retry-After')).toBe(String(9 * 3600))
+    expect(await res.json()).toEqual({ codigo: 'cota_da_ia', erro: 'A cota grátis de IA acabou. Ela volta em até 24 horas.' })
+    expect(res.headers.get('Retry-After')).toBe('3600')
     expect(res.headers.get('Access-Control-Allow-Origin')).toBe(ORIGEM_PERMITIDA)
     expect(chamadas).toHaveLength(1) // não insiste
   })

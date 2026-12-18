@@ -19,10 +19,12 @@ export function segundosAteVirarODia(agora: number): number {
   return Math.ceil((DIA_MS - (((local % DIA_MS) + DIA_MS) % DIA_MS)) / 1000)
 }
 
-/** Segundos até a meia-noite UTC (21h em Brasília), quando a cota grátis do Workers AI volta. */
-export function segundosAteMeiaNoiteUtc(agora: number): number {
-  return Math.ceil((DIA_MS - (((agora % DIA_MS) + DIA_MS) % DIA_MS)) / 1000)
-}
+/**
+ * Quando tentar de novo depois que a cota grátis do Workers AI acaba (`Retry-After`, em segundos).
+ * A cota NÃO volta num horário fixo: medido em 17–18/12/2026, ela continuou esgotada da meia-noite UTC
+ * até 24 h depois do gasto (a Cloudflare conta as últimas 24 horas). Por isso: tentar de novo em 1 hora.
+ */
+export const SEGUNDOS_PARA_TENTAR_DE_NOVO_COTA = 3600
 
 export interface Armazem {
   get<T>(chave: string): Promise<T | undefined>

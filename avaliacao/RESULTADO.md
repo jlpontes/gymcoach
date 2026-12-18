@@ -1,9 +1,32 @@
-# Resultado da avaliação (17/12/2026)
+# Resultado da avaliação (18/12/2026)
 
-Os 10 casos de `avaliacao/casos/` foram rodados nos modelos de verdade com `npm run avaliar`,
-usando o mesmo prompt, a mesma chamada e a mesma conferência de resposta do Worker publicado.
+Os 13 casos de `avaliacao/casos/` (gerados pelo GymApp, com os fatos calculados pelo app) foram rodados
+no modelo de produção, `@cf/openai/gpt-oss-120b`, com `npm run avaliar -- --modelos @cf/openai/gpt-oss-120b`.
 
-## Nota e custo
+| Rodada | Nota | IA acertou sozinha | Tempo por análise | Custo por análise |
+|---|---|---|---|---|
+| Os 13 casos | **9,2 de 10** (12/13) | 12/13 | ~22 s | ~335 neurônios ≈ US$ 0,0037 |
+| Só o caso 08, depois do ajuste | 10 de 10 (1/1) | 1/1 | ~28 s | ~349 neurônios |
+
+- **Caso 08 (estagnação)** falhou na primeira rodada: a Remada caiu de 18 para 17 e 16 repetições com
+  55 kg e RIR 0, mas o app ainda mostra "3 sessões sem superar a melhor marca" (só marca "estagnado" com 4),
+  e o modelo concluiu que não havia estagnação. A regra 6 do prompt agora manda comparar as sessões e dar
+  o alerta sem esperar a marca do app. Repetido só esse caso (regra 7 do `CLAUDE.md`): passou, com o alerta
+  citando a queda de repetições com RIR 0.
+- Os outros 12 casos não foram repetidos com o prompt ajustado (a mudança só acrescenta um alerta).
+- "IA acertou sozinha" = o código não precisou trocar nenhuma ação proibida. No caso 03 o código só
+  **completou** a Cadeirinha na Parede, que a IA esqueceu, com a decisão do app.
+- Uma análise agora usa ~7.200 tokens de entrada (fatos + só a parte da base que interessa) e ~1.600 de saída.
+- **Cota:** 10 mil neurônios nas **últimas 24 horas**, para a conta toda. Não volta num horário fixo: os
+  testes de 17/12 (16h42–16h49 UTC) bloquearam a IA até ~17h05 UTC de 18/12. Esta avaliação gastou ~4.700
+  neurônios; sobram ~29 análises por dia quando a cota está cheia.
+
+# Avaliação anterior (17/12/2026): escolha do modelo
+
+Os 10 casos da época foram rodados nos modelos de verdade, usando o mesmo prompt, a mesma chamada e a
+mesma conferência de resposta do Worker publicado.
+
+## Nota e custo (17/12)
 
 | Modelo | Nota | Tempo por análise | Custo por análise | Análises grátis por dia |
 |---|---|---|---|---|

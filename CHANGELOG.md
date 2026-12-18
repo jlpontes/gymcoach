@@ -9,6 +9,8 @@
   myo-reps, superséries, destreino, sono, dieta, proteína e testosterona) e um arquivo novo de dor e lesão.
 - Cada análise leva só a parte da base que interessa aos treinos (economiza neurônios).
 - Avaliação com 13 casos (novos: dor no check-in, lesão sem liberação, sono ruim), gerados pelo próprio app.
+- Alerta de estagnação mais cedo: repetições caindo com a mesma carga e RIR 0 em sessões seguidas já geram
+  alerta, sem esperar o app marcar "estagnado" (4 sessões).
 
 - Publicação automática: cada merge na `main` passa pelas checagens, publica na Cloudflare, confere que o
   Coach está no ar e volta para a versão anterior se algo der errado.

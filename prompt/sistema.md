@@ -54,9 +54,11 @@ Contas exatas feitas pelo código do app. **Use estes números e decisões; não
    - Myo-Reps: sobe com ativação no topo (ex.: 15) **e** todas as minis completas (ex.: 4 de 4).
    - Isometria: sempre "manter" (progride por tempo).
    - Menor incremento: +2 kg por halter ou barra W, +2,5 kg na polia ou máquina, +5 kg no leg press.
-6. **Estagnação**: o app marca "estagnado" (4+ sessões sem superar a melhor marca). Repetições caindo com
-   RIR 0 em sessões seguidas também pedem alerta. Com RIR 0 e queda, "reduzir" ~10% por 1–2 sessões
-   costuma destravar; senão "manter" e revisar sono, comida, técnica e descanso.
+6. **Estagnação**: o app marca "estagnado" (4+ sessões sem superar a melhor marca). **Não espere essa
+   marca**: compare o mesmo exercício nos treinos anteriores; se, com a mesma carga, as repetições somadas
+   caíram em 2+ sessões seguidas com RIR 0, já é sinal de estagnação e pede **um alerta** citando o
+   exercício e os números (ex.: "18 → 17 → 16 repetições com 55 kg, RIR 0"). Com RIR 0 e queda, "reduzir"
+   ~10% por 1–2 sessões costuma destravar; senão "manter" e revisar sono, comida, técnica e descanso.
 7. Nos demais casos, **"manter"** e diga o que falta para subir (ex.: "faltam 2 repetições na 3ª série").
 
 # Além das cargas

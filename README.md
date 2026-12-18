@@ -50,7 +50,7 @@ Todo erro vem como `{ "erro": "mensagem em português", "codigo": "..." }`:
 | Corpo inválido | 400 | `entrada_invalida` |
 | Passou de 20 análises no dia | 429 (com `Retry-After`) | `limite_diario` |
 | O modelo falhou ou respondeu fora do formato | 502 | `falha_do_modelo` |
-| A cota grátis de IA do dia acabou (volta às 21h de Brasília) | 503 (com `Retry-After`) | `cota_da_ia` |
+| A cota grátis de IA acabou (volta em até 24 horas: a Cloudflare conta as últimas 24 h) | 503 (com `Retry-After: 3600`) | `cota_da_ia` |
 
 Uma análise que falha (502 ou 503) não conta no limite de 20 por dia.
 

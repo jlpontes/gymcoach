@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { consumir, devolver, diaEmBrasilia, segundosAteMeiaNoiteUtc, segundosAteVirarODia } from '../src/limite.ts'
+import { consumir, devolver, diaEmBrasilia, segundosAteVirarODia } from '../src/limite.ts'
 import { armazemEmMemoria } from './simulados.ts'
 
 describe('dia de Brasília', () => {
@@ -35,12 +35,5 @@ describe('devolver', () => {
     const vazio = armazemEmMemoria()
     await devolver(vazio, '2026-12-17')
     expect(await vazio.get('contagem')).toBeUndefined()
-  })
-})
-
-describe('cota do Workers AI', () => {
-  it('volta à meia-noite UTC (21h em Brasília)', () => {
-    expect(segundosAteMeiaNoiteUtc(Date.UTC(2026, 11, 17, 23, 59))).toBe(60)
-    expect(segundosAteMeiaNoiteUtc(Date.UTC(2026, 11, 18, 0, 0))).toBe(24 * 3600)
   })
 })

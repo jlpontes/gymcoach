@@ -1,6 +1,6 @@
 import { analisar, ErroDoModelo } from './coach.ts'
 import { LIMITE_DIARIO, MAX_CORPO, MODELO_PADRAO, ORIGEM_PERMITIDA } from './config.ts'
-import { diaEmBrasilia, segundosAteMeiaNoiteUtc, segundosAteVirarODia, type Consumo } from './limite.ts'
+import { diaEmBrasilia, SEGUNDOS_PARA_TENTAR_DE_NOVO_COTA, segundosAteVirarODia, type Consumo } from './limite.ts'
 import type { ModeloIA } from './tipos.ts'
 import { validarEntrada } from './validacao.ts'
 
@@ -73,7 +73,7 @@ export async function tokenConfere(recebido: string, esperado: string): Promise<
 
 /**
  * A Cloudflare recusa com "4006: you have used up your daily free allocation of 10,000 neurons"
- * quando a cota grátis do dia do Workers AI acaba. Ela volta à meia-noite UTC.
+ * quando a cota grátis do Workers AI acaba. Ela volta aos poucos, em até 24 horas (ver limite.ts).
  */
 export function cotaDaIaEsgotada(e: unknown): boolean {
   const msg = e instanceof Error ? e.message : String(e)
@@ -164,8 +164,8 @@ export async function tratar(req: Request, env: Ambiente, deps: Dependencias): P
     // A análise não saiu: não conta no limite do dia
     await contador.devolver(dia).catch(() => {})
     if (cotaDaIaEsgotada(e)) {
-      return erro('cota_da_ia', 'A cota grátis de IA do dia acabou. Volta às 21h (horário de Brasília).', 503, origem, {
-        'Retry-After': String(segundosAteMeiaNoiteUtc(deps.agora)),
+      return erro('cota_da_ia', 'A cota grátis de IA acabou. Ela volta em até 24 horas.', 503, origem, {
+        'Retry-After': String(SEGUNDOS_PARA_TENTAR_DE_NOVO_COTA),
       })
     }
     // Só o tipo do erro vai para o log; o texto dos treinos nunca

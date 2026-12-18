@@ -9,6 +9,21 @@ Texto no formato do GymApp (`coachContext` de `src/lib/coach.ts`), com treinos f
 ```text
 Sou praticante de musculação focado em hipertrofia (Cluster Sets, Superséries Antagonistas e Myo-Reps). Halteres: carga de 1 halter. RIR anotado só na série mais pesada. Analise meu treino, aponte onde subir ou manter carga e qualquer sinal de estagnação.
 
+# Fatos calculados pelo app
+Contas exatas do GymApp em 14/12/2026. Use estes números, não recalcule.
+- Último treino: hoje (14/12); intervalo até o treino anterior: 21 dias.
+- Volta de pausa: voltou depois de 3 semanas parado; rampa de volta até 25/12.
+- Frequência (últimos 28 dias): 4 de 12 treinos planejados (33%; meta 3 por semana), com 21 dias de pausa.
+- Séries válidas por semana, por músculo (média de 2 semanas com treino; principal = 1, secundário = 0,5): Peito 4,5 · Costas 5 · Ombros 10 · Bíceps 6,5 · Tríceps 8 · Quadríceps 1,5 · Posterior de coxa 1,5 · Glúteos 1,5.
+
+## Próximo treino de cada exercício (motor de carga do app)
+Formato: nome | ações permitidas ao Coach | decisão do app | observações.
+- Cadeirinha na Parede (Wall Sit) | permitido: manter | app: sem carga: progride por tempo
+- Leg Press 45° (Pés Altos) | permitido: manter, reduzir | app: subir para 155 kg (Bateu a meta da última vez) | recorde 150 kg × 9 (recorde nunca muda); superou a melhor marca no último treino; primeiro treino depois de 21 dias parado: confirmar mais uma sessão antes de subir
+- Stiff (RDL) | permitido: manter, reduzir | app: subir para 62 kg (Bateu a meta da última vez) | recorde 60 kg × 8 (recorde nunca muda); superou a melhor marca no último treino; primeiro treino depois de 21 dias parado: confirmar mais uma sessão antes de subir
+- Rosca Inclinada 45° | permitido: manter, reduzir | app: subir para 12 kg (Bateu a meta da última vez) | recorde 10 kg × 10 (recorde nunca muda); superou a melhor marca no último treino; primeiro treino depois de 21 dias parado: confirmar mais uma sessão antes de subir
+- Tríceps Francês | permitido: manter, reduzir | app: subir para 16 kg (Bateu a meta da última vez) | recorde 14 kg × 10 (recorde nunca muda); superou a melhor marca no último treino; primeiro treino depois de 21 dias parado: confirmar mais uma sessão antes de subir
+
 # Treino de hoje
 ## Treino B — Pernas e Braços — seg., 14 de dez. · 55 min · volume 7410 kg
 - Cadeirinha na Parede (Wall Sit) (2× 40s): 40s, 40s

@@ -9,6 +9,20 @@ Texto no formato do GymApp (`coachContext` de `src/lib/coach.ts`), com treinos f
 ```text
 Sou praticante de musculação focado em hipertrofia (Cluster Sets, Superséries Antagonistas e Myo-Reps). Halteres: carga de 1 halter. RIR anotado só na série mais pesada. Analise meu treino, aponte onde subir ou manter carga e qualquer sinal de estagnação.
 
+# Fatos calculados pelo app
+Contas exatas do GymApp em 14/12/2026. Use estes números, não recalcule.
+- Último treino: hoje (14/12); intervalo até o treino anterior: 7 dias.
+- Volta de pausa: voltou depois de 5 semanas parado; rampa de volta até 21/12.
+- Frequência (últimos 28 dias): 4 de 12 treinos planejados (33%; meta 3 por semana), com 15 dias de pausa.
+- Séries válidas por semana, por músculo (média de 3 semanas com treino; principal = 1, secundário = 0,5): Peito 3 · Costas 3,5 · Ombros 6,5 · Bíceps 4 · Tríceps 5 · Quadríceps 1 · Posterior de coxa 1 · Glúteos 1.
+
+## Próximo treino de cada exercício (motor de carga do app)
+Formato: nome | ações permitidas ao Coach | decisão do app | observações.
+- Desenvolvimento com Halteres | permitido: manter, reduzir | app: manter 20 kg (meta não batida da última vez) | recorde 20 kg × 6 (recorde nunca muda); 1 sessão sem superar a melhor marca
+- Supino Inclinado com Halteres | permitido: manter, reduzir | app: manter 22 kg (meta não batida da última vez) | recorde 26 kg × 8 (recorde nunca muda); superou a melhor marca no último treino; voltando de pausa: melhor marca desde a volta = 85% do recorde
+- Puxada Alta Pronada | permitido: manter, reduzir | app: manter 45 kg (meta não batida da última vez) | recorde 45 kg × 8 (recorde nunca muda); 1 sessão sem superar a melhor marca
+- Elevação Lateral na Polia | permitido: manter, reduzir | app: manter 10 kg (meta não batida da última vez) | recorde 10 kg × 14 (recorde nunca muda); 1 sessão sem superar a melhor marca
+
 # Treino de hoje
 ## Treino A — Ombros e Tronco — seg., 14 de dez. · 55 min · volume 2847 kg
 - Desenvolvimento com Halteres (3× (2+2+2) · micro 15s): 20kg×6 (3/3 blocos), 20kg×6 (3/3 blocos), 20kg×4 (2/3 blocos) · RIR 1

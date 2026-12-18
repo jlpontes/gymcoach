@@ -39,6 +39,8 @@ export interface Resposta {
   analise: Analise
   uso: Uso | null
   tentativas: number
+  /** Trocas feitas pelo código para seguir os fatos do app (ação proibida, exercício esquecido) */
+  ajustes: string[]
 }
 
 type Mensagem = { role: 'system' | 'user' | 'assistant'; content: string }
@@ -77,8 +79,9 @@ export async function analisar({ ai, modelo, sistema, contexto, tentativas = TEN
       ultimosErros = [(e as Error).message]
     }
     if (bruto !== undefined) {
-      const conferido = validarSaida(bruto, contexto)
-      if (conferido.ok) return { analise: conferido.valor, uso, tentativas: tentativa }
+      // Na última tentativa, o código corrige as ações que os fatos do app não permitem
+      const conferido = validarSaida(bruto, contexto, { corrigir: tentativa === tentativas })
+      if (conferido.ok) return { analise: conferido.valor, uso, tentativas: tentativa, ajustes: conferido.ajustes ?? [] }
       ultimosErros = conferido.erros
     }
     mensagens.push(

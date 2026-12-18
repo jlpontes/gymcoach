@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { analisar, ErroDoModelo, mensagemDoUsuario } from '../src/coach.ts'
-import { ANALISE_BOA, CONTEXTO, modeloSimulado } from './simulados.ts'
+import { ANALISE_BOA, CONTEXTO, CONTEXTO_COM_FATOS, modeloSimulado } from './simulados.ts'
 
 const base = { modelo: '@cf/openai/gpt-oss-120b', sistema: 'SISTEMA', contexto: CONTEXTO }
 
@@ -40,6 +40,24 @@ describe('analisar', () => {
     const r = await analisar({ ai, ...base })
     expect(r.analise).toEqual(ANALISE_BOA)
     expect(chamadas).toHaveLength(2)
+  })
+
+  it('ação proibida pelos fatos do app: pede de novo e, se insistir, o código corrige na última tentativa', async () => {
+    const errada = {
+      resumo: 'Bom treino.',
+      exercicios: [
+        { nome: 'Supino Inclinado com Halteres', acao: 'subir', motivo: 'Suba 2 kg.' },
+        { nome: 'Puxada Alta Pronada', acao: 'manter', motivo: 'Faltam reps.' },
+      ],
+      alertas: ['Dor no ombro: observe.'],
+    }
+    const { ai, chamadas } = modeloSimulado({ response: JSON.stringify(errada) })
+    const r = await analisar({ ai, ...base, contexto: CONTEXTO_COM_FATOS })
+    expect(chamadas).toHaveLength(2)
+    expect(JSON.stringify(chamadas[1]!.entrada)).toContain('não é permitida pelos fatos do app')
+    expect(r.tentativas).toBe(2)
+    expect(r.analise.exercicios[0]).toMatchObject({ nome: 'Supino Inclinado com Halteres', acao: 'manter' })
+    expect(r.ajustes).toEqual(['Supino Inclinado com Halteres: "subir" trocado por "manter"'])
   })
 
   it('desiste depois das tentativas, com os motivos', async () => {

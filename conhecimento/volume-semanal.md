@@ -1,14 +1,16 @@
 ## Volume semanal por grupo muscular
 
-- Volume = número de **séries duras** (RIR 0–3) por grupo muscular por semana.
-- A relação dose-resposta é clara até cerca de **10 séries/semana**; entre **10 e 20** ainda há ganho,
-  menor a cada série extra; acima de ~20 o retorno é incerto e a recuperação pesa.
-- Para quem treina 3x por semana (fichas A/B/C), cada grupo costuma ser treinado 1–2 vezes por semana.
-  Dividir o volume em 2 sessões por semana tende a render mais que tudo num dia só.
-- Contagem prática: exercício que trabalha o músculo como motor principal conta 1 série; como
-  auxiliar (ex.: tríceps no supino, bíceps na puxada), cerca de meia série.
-- Um bloco de Myo-Reps (ativação + minis) equivale a cerca de 2–3 séries duras; um Cluster de 3
-  séries conta como 3 séries.
-- Grupos pequenos e muito usados como auxiliares (deltoide anterior, bíceps, tríceps) já recebem
-  volume indireto; deltoide lateral e posterior costumam precisar de trabalho direto.
-- Só comente volume quando o texto permitir estimar (vários treinos da semana).
+- Volume = **séries duras** (RIR 0–3) por músculo por semana. O app já conta e manda a média
+  ("Séries válidas por semana, por músculo": principal = 1, secundário = 0,5; Myo-Reps: ativação = 1 e
+  cada 2 minis = 1). Use esses números; não recalcule.
+- Evidência: mais séries semanais, mais hipertrofia, com retorno decrescente (Schoenfeld, Ogborn e
+  Krieger, 2017, J Sports Sci: vantagem a partir de ~10 séries/semana). Revisões mais recentes mostram
+  curvas diferentes para músculo e força, com retorno decrescente mais forte para força (Pelland et al.,
+  2024, preprint SportRxiv; evidência ainda não revisada por pares).
+- Faixas práticas para hipertrofia: **menos de ~6 séries** = pouco estímulo; **~10–20** = faixa comum;
+  acima de ~20 o ganho extra é incerto e a recuperação pesa. Proteja a qualidade antes de somar séries.
+- Frequência: com o volume igualado, treinar o músculo 1, 2 ou 3 vezes por semana dá hipertrofia
+  parecida (Schoenfeld, Grgic e Krieger, 2019, J Sports Sci). Dividir o volume ajuda a manter a qualidade.
+- Volume baixo num músculo só merece comentário se for o objetivo do praticante ou se ficar bem abaixo
+  dos outros. Deltoide lateral e posterior costumam precisar de trabalho direto; bíceps, tríceps e
+  deltoide anterior recebem bastante volume indireto.

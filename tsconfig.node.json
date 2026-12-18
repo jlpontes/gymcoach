@@ -16,5 +16,5 @@
     "tsBuildInfoFile": "./node_modules/.tmp/tsconfig.node.tsbuildinfo"
   },
   "include": ["test", "avaliacao", "vitest.config.ts", "src/md.d.ts"],
-  "exclude": ["src/index.ts"]
+  "exclude": ["src/index.ts", "avaliacao/gerador"]
 }

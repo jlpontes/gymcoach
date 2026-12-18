@@ -13,7 +13,8 @@ export interface Ambiente {
 }
 
 export interface Dependencias {
-  sistema: string
+  /** Prompt de sistema, fixo ou montado para cada texto de treinos */
+  sistema: string | ((contexto: string) => string)
   agora: number
 }
 
@@ -156,7 +157,7 @@ export async function tratar(req: Request, env: Ambiente, deps: Dependencias): P
     const { analise } = await analisar({
       ai: env.AI,
       modelo: env.MODELO || MODELO_PADRAO,
-      sistema: deps.sistema,
+      sistema: typeof deps.sistema === 'function' ? deps.sistema(entrada.contexto) : deps.sistema,
       contexto: entrada.contexto,
     })
     return json(analise, 200, origem)

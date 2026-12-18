@@ -9,6 +9,22 @@ Texto no formato do GymApp (`coachContext` de `src/lib/coach.ts`), com treinos f
 ```text
 Sou praticante de musculação focado em hipertrofia (Cluster Sets, Superséries Antagonistas e Myo-Reps). Halteres: carga de 1 halter. RIR anotado só na série mais pesada. Analise meu treino, aponte onde subir ou manter carga e qualquer sinal de estagnação.
 
+# Fatos calculados pelo app
+Contas exatas do GymApp em 14/12/2026. Use estes números, não recalcule.
+- Último treino: hoje (14/12); intervalo até o treino anterior: 5 dias.
+- Sem pausa recente (14 dias ou mais).
+- Frequência (últimos 22 dias): 8 de 9 treinos planejados (89%; meta 3 por semana).
+- Séries válidas por semana, por músculo (média de 3 semanas com treino; principal = 1, secundário = 0,5): Peito 5 · Costas 6,5 · Ombros 10 · Bíceps 9 · Tríceps 10 · Quadríceps 2 · Posterior de coxa 2 · Glúteos 2.
+
+## Próximo treino de cada exercício (motor de carga do app)
+Formato: nome | ações permitidas ao Coach | decisão do app | observações.
+- Remada Baixa Triângulo | permitido: manter, reduzir | app: manter 55 kg (meta não batida da última vez) | recorde 55 kg × 7 (recorde nunca muda); 3 sessões sem superar a melhor marca
+- Supino Máquina | permitido: manter, reduzir | app: manter 40 kg (meta não batida da última vez) | recorde 40 kg × 8 (recorde nunca muda); 3 sessões sem superar a melhor marca
+- Rosca Direta Barra W | permitido: manter, reduzir | app: manter 20 kg (meta não batida da última vez) | recorde 20 kg × 10 (recorde nunca muda); 3 sessões sem superar a melhor marca
+- Tríceps Testa | permitido: manter, reduzir | app: manter 20 kg (meta não batida da última vez) | recorde 20 kg × 10 (recorde nunca muda); 3 sessões sem superar a melhor marca
+- Elevação Lateral com Halteres | permitido: manter, reduzir | app: manter 8 kg (meta não batida da última vez) | recorde 8 kg × 14 (recorde nunca muda); 3 sessões sem superar a melhor marca
+- Crucifixo Inverso Máquina | permitido: manter, reduzir | app: manter 30 kg (meta não batida da última vez) | recorde 30 kg × 14 (recorde nunca muda); 3 sessões sem superar a melhor marca
+
 # Treino de hoje
 ## Treino C — Costas, Ombros e Braços — seg., 14 de dez. · 55 min · volume 4474 kg
 - [Supersérie A] Remada Baixa Triângulo (3× 6-8): 55kg×6, 55kg×5, 55kg×5 · RIR 0

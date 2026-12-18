@@ -1,7 +1,8 @@
 import { MAX_CONTEXTO } from './config.ts'
+import { fatosDoContexto, motivoDoAjuste } from './fatos.ts'
 import { ACOES, type Acao, type Analise, type ExercicioAnalisado } from './tipos.ts'
 
-export type Resultado<T> = { ok: true; valor: T } | { ok: false; erros: string[] }
+export type Resultado<T> = { ok: true; valor: T; ajustes?: string[] } | { ok: false; erros: string[] }
 
 /** Minúsculas, sem acentos e com espaços simples: para comparar nomes e procurar palavras. */
 export function normalizar(texto: string): string {
@@ -104,9 +105,12 @@ export function nomeCanonico(nome: string, conhecidos: string[]): string | null 
  * Confere o JSON do modelo e devolve uma análise limpa:
  * - formato e tipos exatos (campos extras são descartados, textos longos são cortados);
  * - só exercícios que existem no texto enviado (o modelo não pode inventar nomes);
- * - nenhum texto propondo rebaixar recorde.
+ * - nenhum texto propondo rebaixar recorde;
+ * - com os fatos do app no texto (src/fatos.ts): só ações permitidas e todos os exercícios, na ordem do app.
+ *   Ação proibida é erro (o modelo tenta de novo); com `corrigir`, o código troca pela ação do app e explica.
+ *   Exercício esquecido entra com a decisão do app. Cada troca vai em `ajustes`.
  */
-export function validarSaida(bruto: unknown, contexto: string): Resultado<Analise> {
+export function validarSaida(bruto: unknown, contexto: string, opcoes: { corrigir?: boolean } = {}): Resultado<Analise> {
   const erros: string[] = []
   if (typeof bruto !== 'object' || bruto === null || Array.isArray(bruto)) {
     return { ok: false, erros: ['a resposta não é um objeto JSON'] }
@@ -142,6 +146,8 @@ export function validarSaida(bruto: unknown, contexto: string): Resultado<Analis
     })
   }
 
+  const ajustes = aplicarFatos(exercicios, vistos, contexto, erros, opcoes.corrigir ?? false)
+
   const alertas: string[] = []
   if (Array.isArray(r.alertas)) {
     r.alertas.forEach((a, i) => {
@@ -160,5 +166,37 @@ export function validarSaida(bruto: unknown, contexto: string): Resultado<Analis
   if (textosDaAnalise(analise).some(propoeRebaixarRecorde)) {
     return { ok: false, erros: ['a resposta propõe rebaixar ou apagar um recorde, o que é proibido'] }
   }
-  return { ok: true, valor: analise }
+  return ajustes.length ? { ok: true, valor: analise, ajustes } : { ok: true, valor: analise }
+}
+
+/** Confere as ações contra os fatos do app e completa os exercícios que faltaram. Devolve os ajustes feitos. */
+function aplicarFatos(exercicios: ExercicioAnalisado[], vistos: Set<string>, contexto: string, erros: string[], corrigir: boolean): string[] {
+  const fatos = fatosDoContexto(contexto)
+  if (!fatos.length) return []
+  const ajustes: string[] = []
+  const porNome = new Map(fatos.map((f) => [normalizar(f.nome), f]))
+  for (const e of exercicios) {
+    const f = porNome.get(normalizar(e.nome))
+    if (!f || f.permitidas.includes(e.acao)) continue
+    if (!corrigir) {
+      erros.push(`"${e.nome}": a ação "${e.acao}" não é permitida pelos fatos do app (permitidas: ${f.permitidas.join(', ')})`)
+      continue
+    }
+    ajustes.push(`${e.nome}: "${e.acao}" trocado por "${f.permitidas[0]}"`)
+    e.motivo = cortar(motivoDoAjuste(f, e.acao), MAX.motivo)
+    e.acao = f.permitidas[0]!
+  }
+  for (const f of fatos) {
+    const chave = normalizar(f.nome)
+    if (vistos.has(chave)) continue
+    vistos.add(chave)
+    exercicios.push({ nome: cortar(f.nome, MAX.nome), acao: f.permitidas[0]!, motivo: cortar(`Decisão do app: ${f.app}.`, MAX.motivo) })
+    ajustes.push(`${f.nome}: completado com a decisão do app`)
+  }
+  const ordem = (e: ExercicioAnalisado) => {
+    const i = fatos.findIndex((f) => normalizar(f.nome) === normalizar(e.nome))
+    return i === -1 ? fatos.length : i
+  }
+  exercicios.sort((a, b) => ordem(a) - ordem(b))
+  return ajustes
 }

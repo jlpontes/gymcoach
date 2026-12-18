@@ -2,6 +2,16 @@
 
 ## [Não lançado]
 
+- O Coach lê os **fatos calculados pelo app** (pausa, frequência, volume por músculo, check-in, lesões,
+  peso e a decisão do motor de carga de cada exercício) e só escolhe as ações que o app permite. Se a IA
+  insistir numa ação proibida, o código corrige e explica; exercício esquecido entra com a decisão do app.
+- Base de conhecimento reescrita com estudos citados (volume, proximidade da falha, frequência, cluster,
+  myo-reps, superséries, destreino, sono, dieta, proteína e testosterona) e um arquivo novo de dor e lesão.
+- Cada análise leva só a parte da base que interessa aos treinos (economiza neurônios).
+- Avaliação com 13 casos (novos: dor no check-in, lesão sem liberação, sono ruim), gerados pelo próprio app.
+- Alerta de estagnação mais cedo: repetições caindo com a mesma carga e RIR 0 em sessões seguidas já geram
+  alerta, sem esperar o app marcar "estagnado" (4 sessões).
+
 - Publicação automática: cada merge na `main` passa pelas checagens, publica na Cloudflare, confere que o
   Coach está no ar e volta para a versão anterior se algo der errado.
 - O CI também monta o pacote do Worker (`wrangler deploy --dry-run`).

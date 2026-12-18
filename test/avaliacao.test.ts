@@ -3,6 +3,7 @@ import { conferir, exerciciosDeHoje, lerCasos, type Caso } from '../avaliacao/ca
 import { custo } from '../avaliacao/precos.ts'
 import type { Analise } from '../src/tipos.ts'
 import { validarSaida } from '../src/validacao.ts'
+import { fatosDoContexto } from '../src/fatos.ts'
 
 const casos = lerCasos()
 
@@ -18,13 +19,24 @@ function respostaIdeal(c: Caso): Analise {
 }
 
 describe('casos da avaliação', () => {
-  it('são 10, numerados, cada um com conclusão, contexto e conferência', () => {
-    expect(casos).toHaveLength(10)
+  it('são 13, numerados, cada um com conclusão, contexto (com os fatos do app) e conferência', () => {
+    expect(casos).toHaveLength(13)
     for (const c of casos) {
       expect(c.id).toMatch(/^\d{2}-/)
       expect(c.conclusao.length).toBeGreaterThan(40)
       expect(c.contexto).toContain('# Treino de hoje')
+      expect(fatosDoContexto(c.contexto).length, c.id).toBeGreaterThan(0)
       expect(Object.keys(c.checagens).length).toBeGreaterThan(0)
+    }
+  })
+
+  it('o gabarito de cada caso cabe nas ações que o app permite', () => {
+    for (const c of casos) {
+      const fatos = new Map(fatosDoContexto(c.contexto).map((f) => [f.nome, f.permitidas as string[]]))
+      for (const [nome, aceitas] of Object.entries(c.checagens.exercicios ?? {})) {
+        const ok = aceitas.some((a) => a === 'ausente' || fatos.get(nome)?.includes(a))
+        expect(ok, `${c.id}: ${nome} espera ${aceitas.join('/')}, app permite ${fatos.get(nome)?.join('/')}`).toBe(true)
+      }
     }
   })
 

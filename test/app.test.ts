@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import { cotaDaIaEsgotada, tratar, tokenConfere } from '../src/app.ts'
 import { LIMITE_DIARIO, MAX_CONTEXTO, ORIGEM_PERMITIDA } from '../src/config.ts'
+import { lerCasos } from '../avaliacao/casos.ts'
+import type { Tipo } from '../src/tipos.ts'
 import { ambiente, ANALISE_BOA, CONTEXTO, modeloSimulado, pedido, TOKEN } from './simulados.ts'
 
 const deps = { sistema: 'prompt de teste', agora: Date.UTC(2026, 11, 17, 15, 0) }
@@ -33,6 +35,52 @@ describe('POST /v1/analise', () => {
     const { ai, chamadas } = modeloSimulado(respostaBoa)
     await tratar(pedido({ contexto: CONTEXTO }), ambiente(ai, { MODELO: '@cf/openai/gpt-oss-20b' }), deps)
     expect(chamadas[0]?.modelo).toBe('@cf/openai/gpt-oss-20b')
+  })
+})
+
+describe('tipos de análise', () => {
+  const corpo = lerCasos().find((c) => c.tipo === 'corpo')!
+  const respostaDoCorpo = { response: JSON.stringify({ resumo: 'Peso subindo no ritmo certo.', exercicios: [], alertas: [] }) }
+
+  it('sem tipo: análise de treino (o app 0.4.2 continua igual)', async () => {
+    const { ai } = modeloSimulado(respostaBoa)
+    const vistos: [string, Tipo][] = []
+    const sistema = (contexto: string, tipo: Tipo) => (vistos.push([contexto, tipo]), 'prompt')
+    expect((await tratar(pedido({ contexto: CONTEXTO }), ambiente(ai), { ...deps, sistema })).status).toBe(200)
+    expect(vistos).toEqual([[CONTEXTO, 'treino']])
+  })
+
+  it('com tipo: monta o prompt do tipo e confere a resposta do tipo', async () => {
+    const { ai, chamadas } = modeloSimulado(respostaDoCorpo)
+    const vistos: Tipo[] = []
+    const sistema = (_contexto: string, tipo: Tipo) => (vistos.push(tipo), `prompt de ${tipo}`)
+    const res = await tratar(pedido({ contexto: corpo.contexto, tipo: 'corpo' }), ambiente(ai), { ...deps, sistema })
+    expect(res.status).toBe(200)
+    expect(await res.json()).toEqual({ resumo: 'Peso subindo no ritmo certo.', exercicios: [], alertas: [] })
+    expect(vistos).toEqual(['corpo'])
+    expect(JSON.stringify(chamadas[0]!.entrada)).toContain('Analise os dados do corpo abaixo')
+  })
+
+  it('tipo desconhecido ou texto fora do contrato do tipo: 400 sem chamar o modelo nem gastar o limite', async () => {
+    const { ai, chamadas } = modeloSimulado(respostaBoa)
+    const env = ambiente(ai)
+    for (const corpoDoPedido of [{ contexto: CONTEXTO, tipo: 'semana' }, { contexto: CONTEXTO, tipo: 'corpo' }]) {
+      const res = await tratar(pedido(corpoDoPedido), env, deps)
+      expect(res.status).toBe(400)
+      expect(await res.json()).toMatchObject({ codigo: 'entrada_invalida' })
+    }
+    expect(chamadas).toHaveLength(0)
+  })
+
+  it(`o limite de ${LIMITE_DIARIO} por dia é um só para todos os tipos`, async () => {
+    const { ai } = modeloSimulado(respostaDoCorpo)
+    const env = ambiente(ai)
+    for (let i = 0; i < LIMITE_DIARIO; i++) {
+      const p = i % 2 ? pedido({ contexto: CONTEXTO }) : pedido({ contexto: corpo.contexto, tipo: 'corpo' })
+      expect((await tratar(p, env, deps)).status).toBe(200)
+    }
+    expect((await tratar(pedido({ contexto: corpo.contexto, tipo: 'corpo' }), env, deps)).status).toBe(429)
+    expect((await tratar(pedido({ contexto: CONTEXTO }), env, deps)).status).toBe(429)
   })
 })
 

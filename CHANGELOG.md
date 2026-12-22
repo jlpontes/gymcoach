@@ -9,6 +9,21 @@
   do fim do descanso; nada do treino. Não usa a IA nem o limite de 20 análises. (O app ganha o botão numa
   versão seguinte.)
 
+- **Três análises novas** (aprovadas pelo dono em 21/12/2026), pedidas pelo campo `tipo`:
+  - `exercicio`: um exercício ao longo do tempo (tendência do 1RM, o que trava, o que falta para subir);
+    a resposta traz exatamente esse exercício, com uma ação que o app permite.
+  - `periodo`: a semana ou o mês, comparado com o anterior; até 5 destaques que pedem ação.
+  - `corpo`: peso (médias de 7 dias e ritmo), medidas, cintura/altura e gordura estimada; sem lista de
+    exercícios. Fotos nunca.
+- Sem `tipo`, tudo continua como antes: o app 0.4.2 recebe a mesma análise de treino, com o prompt igual
+  byte a byte (um teste confere), por isso os 13 casos de treino não precisam ser rodados de novo.
+- O limite de 20 análises por dia continua um só, somando todos os tipos.
+- Conhecimento novo: composição corporal (ritmo de ganho e de perda, cintura/altura, fórmula da Marinha dos
+  EUA e FFMI, com estudos citados). Só entra na análise do corpo.
+- Formato do texto de cada tipo novo documentado em `docs/CONTRATO-TIPOS.md`, para o app implementar.
+- Avaliação: 8 casos novos (3 de exercício, 3 de semana/mês, 2 de corpo), aguardando a primeira rodada no
+  modelo de verdade; `npm run avaliar` aceita `--tipo` e várias listas em `--caso` (ex.: `--caso 14,15`).
+
 - O Coach lê os **fatos calculados pelo app** (pausa, frequência, volume por músculo, check-in, lesões,
   peso e a decisão do motor de carga de cada exercício) e só escolhe as ações que o app permite. Se a IA
   insistir numa ação proibida, o código corrige e explica; exercício esquecido entra com a decisão do app.

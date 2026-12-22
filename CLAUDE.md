@@ -37,7 +37,8 @@ npm test               # vitest com modelo simulado
 npm run tipos          # tsc -b (Worker e Node separados)
 npm run lint           # oxlint
 npm run cf-tipos       # regenera worker-configuration.d.ts depois de mudar wrangler.jsonc
-npm run avaliar        # 13 casos no modelo de verdade (gasta ~335 neurônios por caso; ver regra 7; precisa de wrangler login)
+npm run avaliar        # 21 casos no modelo de verdade (gasta ~210–335 neurônios por caso; ver regra 7; precisa de wrangler login)
+npm run avaliar -- --tipo corpo        # só os casos de um tipo (ou --caso 14,15)
 npm run dev            # wrangler dev (precisa de .dev.vars)
 npx wrangler deploy --dry-run   # confere o pacote sem publicar
 ```
@@ -47,13 +48,20 @@ npx wrangler deploy --dry-run   # confere o pacote sem publicar
 - TypeScript estrito, imports com extensão `.ts` (o Node roda os scripts sem compilar).
 - Nomes de código, comentários, mensagens de erro e textos em **português**.
 - `src/app.ts` não importa nada da Cloudflare (testável no Node); `src/index.ts` liga as peças.
-- Prompt de sistema em `prompt/sistema.md`; conhecimento em `conhecimento/*.md`. Arquivo novo em
-  `conhecimento/` precisa ser importado em `src/sistema.ts` (um teste confere). Se ele só interessa a um
-  assunto (ex.: cluster), registre a condição em `SO_QUANDO` (`src/montar.ts`) para economizar neurônios.
+- **Tipos de análise** (`tipo` no pedido: `treino`, `exercicio`, `periodo`, `corpo`; sem `tipo` = treino).
+  O texto de cada tipo é contrato com o GymApp: `docs/CONTRATO-TIPOS.md`. Mudou? Mude o app, o prompt do
+  tipo e os casos do tipo, e rode só esses casos (`--tipo`).
+- Prompt da análise de treino em `prompt/sistema.md`; os tipos novos usam `prompt/comum.md` + `prompt/<tipo>.md`
+  (`PROMPTS` em `src/sistema.ts`). **O prompt de treino é conferido byte a byte** (`test/tipos.test.ts`): se
+  mudar de propósito, atualize as impressões digitais do teste e rode de novo os casos de treino.
+- Conhecimento em `conhecimento/*.md`. Arquivo novo precisa ser importado em `src/sistema.ts` (um teste
+  confere). Se ele só interessa a um assunto (ex.: cluster), registre a condição em `SO_QUANDO`
+  (`src/montar.ts`) para economizar neurônios. A base de cada tipo novo é `BASE_DO_TIPO`; arquivo que só
+  serve aos tipos novos vai em `EXCLUSIVOS_DOS_TIPOS_NOVOS`, senão ele muda o prompt de treino.
 - A seção `# Fatos calculados pelo app` também é contrato com o GymApp: a linha de cada exercício
   (`- Nome | permitido: ... | app: ... | ...`) é escrita em `src/domain/coachFacts.ts` lá e lida em
   `src/fatos.ts` aqui. Mudou um lado? Mude o outro e regenere os casos (`avaliacao/gerador/`).
-- Limites fixos em `src/config.ts` (origem, 20/dia, 20 mil caracteres). O modelo é a variável `MODELO`
+- Limites fixos em `src/config.ts` (origem, 20/dia para a soma de todos os tipos, 20 mil caracteres). O modelo é a variável `MODELO`
   do `wrangler.jsonc`.
 - O formato da resposta (`resumo`, `exercicios[{nome, acao, motivo}]`, `alertas`) e os `codigo` de erro
   são contrato com o GymApp (`docs/COACH.md` lá). Mudou? Atualize os dois lados.

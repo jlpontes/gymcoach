@@ -73,8 +73,8 @@ describe('validarSaida com os fatos do app', () => {
 describe('base de conhecimento por análise', () => {
   const nomes = (contexto?: string) => arquivosRelevantes(CONHECIMENTO, contexto).map((a) => a.nome)
 
-  it('texto antigo, sem fatos: vai a base inteira', () => {
-    expect(nomes(CONTEXTO)).toEqual(CONHECIMENTO.map((a) => a.nome))
+  it('texto antigo, sem fatos: vai a base inteira da análise de treino (sem os arquivos só dos tipos novos)', () => {
+    expect(nomes(CONTEXTO)).toEqual(CONHECIMENTO.map((a) => a.nome).filter((n) => n !== 'composicao-corporal.md'))
   })
 
   it('com fatos: só o que interessa (sem cluster, myo-reps nem pausa aqui; supersérie e dor sim)', () => {

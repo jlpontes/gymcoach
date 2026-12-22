@@ -2,6 +2,8 @@
 
 Uma API pequena que lê o texto dos seus treinos (o mesmo que o GymApp copia em "Analisar com Claude")
 e devolve uma análise curta: o que subir, manter ou reduzir em cada exercício, e alertas.
+Desde a 0.5 do app, também analisa **um exercício** ao longo do tempo, **a semana ou o mês** (comparando
+com o anterior) e **o corpo** (peso, medidas e gordura estimada; fotos nunca).
 
 - Roda na **Cloudflare** (Workers), de graça dentro do limite do plano gratuito.
 - Usa um **modelo de IA aberto** do Workers AI (hoje `@cf/openai/gpt-oss-120b`; dá para trocar).
@@ -17,15 +19,28 @@ GymApp (iPhone)  ──POST /v1/analise──▶  Worker gymcoach  ──▶  Wo
                      ◀── JSON: resumo, exercícios (subir/manter/reduzir), alertas ──
 ```
 
-1. O app manda `{ "contexto": "texto dos treinos" }` com o cabeçalho `Authorization: Bearer <token>`.
+1. O app manda `{ "contexto": "texto dos treinos", "tipo": "treino" }` com o cabeçalho
+   `Authorization: Bearer <token>`. Sem `tipo`, é a análise de treino (o app 0.4.2 não manda o campo).
 2. O Worker confere: token certo, site permitido (só `https://jlpontes.github.io`), tamanho
    (até 20 mil caracteres) e o limite de **20 análises por dia** (dia de Brasília; só contam as que deram certo).
-3. Monta a conversa com o **prompt de sistema** (`prompt/sistema.md`) e a **base de conhecimento**
-   (`conhecimento/*.md`) e pergunta ao modelo.
+3. Monta a conversa com o **prompt do tipo de análise** (`prompt/`) e a parte da **base de conhecimento**
+   (`conhecimento/*.md`) que interessa a esse texto, e pergunta ao modelo.
 4. Confere a resposta: formato exato, só exercícios que existem no texto, nenhuma frase propondo
    rebaixar recorde e, se o app mandou os **fatos calculados**, só as ações que o app permite em cada
    exercício. Se vier errada, pede de novo uma vez; se a IA insistir numa ação proibida, o código troca
    pela ação do app e explica no motivo. Exercício esquecido entra com a decisão do app.
+
+### Tipos de análise
+
+| `tipo` | O que analisa | `exercicios` na resposta |
+|---|---|---|
+| sem `tipo` ou `"treino"` | Um treino (a de sempre; prompt igual, byte a byte, ao de antes) | Todos os exercícios do treino |
+| `"exercicio"` | Um exercício ao longo do tempo: tendência do 1RM, o que trava, o que falta para subir | Exatamente 1 |
+| `"periodo"` | A semana ou o mês, comparado com o anterior | De 0 a 5 destaques |
+| `"corpo"` | Peso (médias de 7 dias e ritmo), medidas, cintura/altura e gordura estimada | Sempre vazia |
+
+O formato do texto de cada tipo (as linhas que o app manda) está em **`docs/CONTRATO-TIPOS.md`**. O limite de
+20 análises por dia vale para a soma de todos os tipos.
 
 ### Fatos calculados pelo app
 
@@ -56,7 +71,7 @@ Todo erro vem como `{ "erro": "mensagem em português", "codigo": "..." }`:
 | Sem token ou token errado | 401 | `nao_autorizado` |
 | Chamado de outro site | 403 | `origem_nao_permitida` |
 | Texto grande demais | 413 | `entrada_grande` |
-| Corpo inválido | 400 | `entrada_invalida` |
+| Corpo inválido, `tipo` desconhecido ou texto fora do formato do tipo | 400 | `entrada_invalida` |
 | Passou de 20 análises no dia | 429 (com `Retry-After`) | `limite_diario` |
 | O modelo falhou ou respondeu fora do formato | 502 | `falha_do_modelo` |
 | A cota grátis de IA acabou (volta em até 24 horas: a Cloudflare conta as últimas 24 h) | 503 (com `Retry-After: 3600`) | `cota_da_ia` |
@@ -108,10 +123,11 @@ conta no limite de 20 análises. Toda resposta é rápida: o app chama sem esper
 | Caminho | O que é |
 |---|---|
 | `src/` | O código do Worker (`app.ts` atende os pedidos, `coach.ts` conversa com o modelo, `validacao.ts` confere entrada e saída, `fatos.ts` lê os fatos calculados pelo app; `timer.ts`, `aviso.ts` e `webpush.ts` fazem o aviso de fim do descanso) |
-| `prompt/sistema.md` | As instruções do Coach, em português |
-| `conhecimento/` | Base de conhecimento com estudos citados: regras do dono, progressão dupla, RIR, volume semanal, cluster, myo-reps, superséries, volta de pausa, dor e lesão, testosterona e recuperação. Cada análise leva só os arquivos que interessam aos treinos (`src/montar.ts`) |
+| `prompt/` | As instruções do Coach, em português: `sistema.md` (análise de treino) e, para os tipos novos, `comum.md` (regras de toda análise) + `exercicio.md`, `periodo.md` ou `corpo.md` |
+| `conhecimento/` | Base de conhecimento com estudos citados: regras do dono, progressão dupla, RIR, volume semanal, cluster, myo-reps, superséries, volta de pausa, dor e lesão, testosterona e recuperação, composição corporal. Cada análise leva só os arquivos do tipo dela que interessam ao texto (`src/montar.ts`) |
+| `docs/CONTRATO-TIPOS.md` | O combinado com o GymApp: o pedido, os tipos e as linhas do texto de cada tipo |
 | `test/` | Testes automáticos (com um modelo simulado, sem gastar nada) |
-| `avaliacao/` | Avaliação com o modelo de verdade: 13 casos fictícios, o que um bom treinador concluiria e a nota de cada modelo (`RESULTADO.md`). Os casos são gerados pelo próprio app (`avaliacao/gerador/`) |
+| `avaliacao/` | Avaliação com o modelo de verdade: 21 casos fictícios (13 de treino, gerados pelo próprio app em `avaliacao/gerador/`, e 8 dos tipos novos, escritos à mão no formato do contrato), o que um bom treinador concluiria e a nota (`RESULTADO.md`) |
 
 ## Comandos
 
@@ -122,7 +138,9 @@ npm ci              # instala exatamente o que está no package-lock
 npm test            # testes (modelo simulado)
 npm run tipos       # checagem de tipos
 npm run lint        # oxlint
-npm run avaliar     # roda os 13 casos no modelo de verdade e dá a nota (gasta neurônios)
+npm run avaliar     # roda os casos no modelo de verdade e dá a nota (gasta neurônios: ver CLAUDE.md, regra 7)
+npm run avaliar -- --tipo exercicio,periodo,corpo   # só os casos dos tipos novos
+npm run avaliar -- --caso 14,15                     # só estes casos
 npm run dev         # servidor local (precisa de .dev.vars; veja .dev.vars.example)
 npm run deploy      # publica à mão (normalmente não precisa: o merge na main publica)
 ```
@@ -154,11 +172,13 @@ Depois mude `MODELO` em `wrangler.jsonc` e publique de novo. A lista de modelos 
 
 ## Custos e privacidade
 
-- Workers AI cobra em "neurônios"; o plano gratuito dá 10 mil por dia. Uma análise com o gpt-oss-120b
-  gasta ~312 neurônios (≈ US$ 0,0034), então o limite de 20 por dia cabe no gratuito
-  (detalhes em `avaliacao/RESULTADO.md`).
+- Workers AI cobra em "neurônios"; o plano gratuito dá 10 mil nas últimas 24 horas. Uma análise de treino com
+  o gpt-oss-120b gasta ~335 neurônios (≈ US$ 0,0037), então o limite de 20 por dia cabe no gratuito
+  (detalhes em `avaliacao/RESULTADO.md`). Os tipos novos mandam menos texto: estimativa de ~210 (corpo),
+  ~235–260 (exercício) e ~250–265 (semana/mês), ainda a medir.
 - O texto dos treinos não é gravado: não há banco de dados, e os registros (logs) guardam só erros e
   números. Os modelos usados têm "retenção zero" na Cloudflare.
-- O texto dos treinos não tem nome, e-mail ou outro dado pessoal.
+- O texto dos treinos não tem nome, e-mail ou outro dado pessoal. A análise do corpo leva peso, medidas,
+  cintura/altura e gordura estimada (aprovado pelo dono em 21/12/2026), nunca fotos nem a altura em cm.
 - O aviso de fim do descanso usa Durable Objects do plano gratuito (~100 pedidos por treino; o limite grátis é
   100 mil por dia) e guarda só a inscrição de push e o horário do fim do descanso (veja acima).

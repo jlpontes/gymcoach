@@ -1,9 +1,11 @@
 /**
  * Avaliação do Coach com o modelo de verdade (gasta neurônios da conta da Cloudflare).
  *
- *   npm run avaliar                                   # modelo do wrangler.jsonc, 10 casos
+ *   npm run avaliar                                   # modelo do wrangler.jsonc, todos os casos
  *   npm run avaliar -- --modelos @cf/openai/gpt-oss-20b,@cf/openai/gpt-oss-120b
  *   npm run avaliar -- --caso 03                      # só um caso
+ *   npm run avaliar -- --caso 14,15,16                # só estes casos
+ *   npm run avaliar -- --tipo exercicio,periodo,corpo # só os casos destes tipos de análise
  *   npm run avaliar -- --repeticoes 2                 # roda cada caso 2 vezes (mede a variação)
  *
  * Precisa de `npx wrangler login` uma vez. Usa exatamente o mesmo prompt, a mesma chamada ao modelo
@@ -15,7 +17,7 @@ import { parseArgs } from 'node:util'
 import { getPlatformProxy } from 'wrangler'
 import { analisar } from '../src/coach.ts'
 import type { Analise, ModeloIA, Uso } from '../src/tipos.ts'
-import { conferir, lerCasos, type Caso, type Falha } from './casos.ts'
+import { conferir, filtrarCasos, lerCasos, type Caso, type Falha } from './casos.ts'
 import { custo, NEURONIOS_GRATIS_POR_DIA } from './precos.ts'
 import { sistemaDoDisco } from './sistema-do-disco.ts'
 
@@ -25,6 +27,7 @@ const { values } = parseArgs({
   options: {
     modelos: { type: 'string' },
     caso: { type: 'string' },
+    tipo: { type: 'string' },
     repeticoes: { type: 'string', default: '1' },
     paralelo: { type: 'string', default: '3' },
   },
@@ -72,9 +75,9 @@ const estimarTokens = (texto: string) => Math.round(texto.length / 3.5)
 async function rodarCaso(ai: ModeloIA, modelo: string, caso: Caso, rodada: number): Promise<Execucao> {
   const inicio = Date.now()
   // Igual ao Worker: só a parte da base de conhecimento que interessa a este texto
-  const sistema = sistemaDoDisco(caso.contexto)
+  const sistema = sistemaDoDisco(caso.contexto, caso.tipo)
   try {
-    const r = await analisar({ ai, modelo, sistema, contexto: caso.contexto })
+    const r = await analisar({ ai, modelo, sistema, contexto: caso.contexto, tipo: caso.tipo })
     const falhas = conferir(caso, r.analise)
     const uso = r.uso ?? { entrada: estimarTokens(sistema + caso.contexto) * r.tentativas, saida: estimarTokens(JSON.stringify(r.analise)) }
     return {
@@ -110,7 +113,7 @@ const brl = (n: number, casas = 4) => n.toLocaleString('pt-BR', { minimumFractio
 
 async function main() {
   const modelos = values.modelos ? values.modelos.split(',').map((m) => m.trim()) : [modeloDoWrangler()]
-  const casos = lerCasos().filter((c) => !values.caso || c.id.startsWith(values.caso))
+  const casos = filtrarCasos(lerCasos(), values.caso, values.tipo)
   const repeticoes = Number(values.repeticoes)
   if (!casos.length) throw new Error('nenhum caso encontrado')
 

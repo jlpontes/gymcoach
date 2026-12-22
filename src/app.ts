@@ -1,7 +1,7 @@
 import { analisar, ErroDoModelo } from './coach.ts'
 import { LIMITE_DIARIO, MAX_CORPO, MODELO_PADRAO, ORIGEM_PERMITIDA } from './config.ts'
 import { diaEmBrasilia, SEGUNDOS_PARA_TENTAR_DE_NOVO_COTA, segundosAteVirarODia, type Consumo } from './limite.ts'
-import type { ModeloIA } from './tipos.ts'
+import type { ModeloIA, Tipo } from './tipos.ts'
 import { validarEntrada } from './validacao.ts'
 
 /** O que o Worker recebe da Cloudflare (segredos, variáveis e ligações). */
@@ -13,8 +13,8 @@ export interface Ambiente {
 }
 
 export interface Dependencias {
-  /** Prompt de sistema, fixo ou montado para cada texto de treinos */
-  sistema: string | ((contexto: string) => string)
+  /** Prompt de sistema, fixo ou montado para cada texto e tipo de análise */
+  sistema: string | ((contexto: string, tipo: Tipo) => string)
   agora: number
 }
 
@@ -143,7 +143,8 @@ export async function tratar(req: Request, env: Ambiente, deps: Dependencias): P
       : erro('entrada_invalida', entrada.erro, 400, origem)
   }
 
-  // Conta só pedidos autorizados e válidos: quem não tem o token não gasta o limite
+  // Conta só pedidos autorizados e válidos: quem não tem o token não gasta o limite.
+  // O limite é um só para todos os tipos de análise.
   const contador = env.LIMITE.get(env.LIMITE.idFromName('global') as never)
   const dia = diaEmBrasilia(deps.agora)
   const consumo = await contador.consumir(dia, LIMITE_DIARIO)
@@ -157,8 +158,9 @@ export async function tratar(req: Request, env: Ambiente, deps: Dependencias): P
     const { analise } = await analisar({
       ai: env.AI,
       modelo: env.MODELO || MODELO_PADRAO,
-      sistema: typeof deps.sistema === 'function' ? deps.sistema(entrada.contexto) : deps.sistema,
+      sistema: typeof deps.sistema === 'function' ? deps.sistema(entrada.contexto, entrada.tipo) : deps.sistema,
       contexto: entrada.contexto,
+      tipo: entrada.tipo,
     })
     return json(analise, 200, origem)
   } catch (e) {

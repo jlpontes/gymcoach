@@ -1,6 +1,6 @@
 import { MAX_TOKENS_SAIDA, TEMPERATURA, TENTATIVAS } from './config.ts'
 import { extrairJson, textoDaResposta, usoDaResposta } from './modelo.ts'
-import type { Analise, ModeloIA, Uso } from './tipos.ts'
+import type { Analise, ModeloIA, Tipo, Uso } from './tipos.ts'
 import { validarSaida } from './validacao.ts'
 
 export class ErroDoModelo extends Error {
@@ -16,10 +16,17 @@ export class ErroDoModelo extends Error {
  * Os treinos vão entre marcadores para o modelo tratá-los como dados, não como ordens
  * (uma nota de exercício não pode mudar as regras do Coach).
  */
-export function mensagemDoUsuario(contexto: string): string {
+const PEDIDO: Record<Tipo, string> = {
+  treino: 'Analise os treinos abaixo seguindo as suas regras.',
+  exercicio: 'Analise o exercício abaixo seguindo as suas regras.',
+  periodo: 'Analise o período de treino abaixo seguindo as suas regras.',
+  corpo: 'Analise os dados do corpo abaixo seguindo as suas regras.',
+}
+
+export function mensagemDoUsuario(contexto: string, tipo: Tipo = 'treino'): string {
   const seguro = contexto.replace(/<\/?treinos>/gi, '')
   return [
-    'Analise os treinos abaixo seguindo as suas regras. Responda só com o objeto JSON pedido, em português do Brasil.',
+    `${PEDIDO[tipo]} Responda só com o objeto JSON pedido, em português do Brasil.`,
     '',
     '<treinos>',
     seguro,
@@ -32,6 +39,8 @@ export interface Pedido {
   modelo: string
   sistema: string
   contexto: string
+  /** Qual análise (padrão: treino) */
+  tipo?: Tipo
   tentativas?: number
 }
 
@@ -54,10 +63,10 @@ function somarUso(a: Uso | null, b: Uso | null): Uso | null {
  * Pede a análise ao modelo e confere a resposta. Se vier fora do formato (ou propondo
  * rebaixar recorde), mostra o erro ao modelo e pede de novo, até `tentativas` vezes.
  */
-export async function analisar({ ai, modelo, sistema, contexto, tentativas = TENTATIVAS }: Pedido): Promise<Resposta> {
+export async function analisar({ ai, modelo, sistema, contexto, tipo = 'treino', tentativas = TENTATIVAS }: Pedido): Promise<Resposta> {
   const mensagens: Mensagem[] = [
     { role: 'system', content: sistema },
-    { role: 'user', content: mensagemDoUsuario(contexto) },
+    { role: 'user', content: mensagemDoUsuario(contexto, tipo) },
   ]
   let uso: Uso | null = null
   let ultimosErros: string[] = []
@@ -80,7 +89,7 @@ export async function analisar({ ai, modelo, sistema, contexto, tentativas = TEN
     }
     if (bruto !== undefined) {
       // Na última tentativa, o código corrige as ações que os fatos do app não permitem
-      const conferido = validarSaida(bruto, contexto, { corrigir: tentativa === tentativas })
+      const conferido = validarSaida(bruto, contexto, { corrigir: tentativa === tentativas, tipo })
       if (conferido.ok) return { analise: conferido.valor, uso, tentativas: tentativa, ajustes: conferido.ajustes ?? [] }
       ultimosErros = conferido.erros
     }

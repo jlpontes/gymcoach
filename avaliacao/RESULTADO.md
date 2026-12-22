@@ -1,3 +1,20 @@
+# Casos novos (21/12/2026): aguardando rodada
+
+Os **8 casos dos tipos novos** (14 a 21: 3 de exercício, 3 de semana/mês, 2 de corpo) foram escritos à mão
+no formato de `docs/CONTRATO-TIPOS.md` e **ainda não rodaram no modelo de verdade** (a regra 7 do
+`CLAUDE.md` deixa a rodada para um dia com cota sobrando). Para rodar só eles:
+
+```bash
+npm run avaliar -- --tipo exercicio,periodo,corpo
+```
+
+- Custo estimado, pelo tamanho do texto (~3,2 caracteres por token e ~1.600 tokens de saída, como no treino):
+  exercício ~235–260, semana/mês ~250–265, corpo ~210 neurônios por caso; **~1.950 a rodada** (até ~2.600 se
+  alguma resposta for recusada e refeita). Sobram mais de 7 mil para o dono no mesmo dia.
+- Os **13 casos de treino não precisam rodar de novo**: um teste (`test/tipos.test.ts`) confere que o prompt de
+  sistema e a mensagem que vão ao modelo na análise de treino são idênticos, byte a byte, aos de 18/12/2026.
+- Mínimo para publicar no app: 9 de 10 nos 8 casos novos.
+
 # Resultado da avaliação (18/12/2026)
 
 Os 13 casos de `avaliacao/casos/` (gerados pelo GymApp, com os fatos calculados pelo app) foram rodados

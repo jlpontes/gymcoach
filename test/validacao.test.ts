@@ -3,8 +3,9 @@ import { nomeCanonico, nomesDeExercicios, normalizar, propoeRebaixarRecorde, val
 import { ANALISE_BOA, CONTEXTO } from './simulados.ts'
 
 describe('validarEntrada', () => {
-  it('aceita { contexto } e tira espaços das pontas', () => {
-    expect(validarEntrada({ contexto: `  ${CONTEXTO}  ` })).toEqual({ ok: true, contexto: CONTEXTO })
+  it('aceita { contexto } e tira espaços das pontas; sem tipo = análise de treino', () => {
+    expect(validarEntrada({ contexto: `  ${CONTEXTO}  ` })).toEqual({ ok: true, contexto: CONTEXTO, tipo: 'treino' })
+    expect(validarEntrada({ contexto: CONTEXTO, tipo: 'treino' })).toEqual({ ok: true, contexto: CONTEXTO, tipo: 'treino' })
   })
   it('recusa contexto curto demais', () => {
     expect(validarEntrada({ contexto: 'oi' }).ok).toBe(false)

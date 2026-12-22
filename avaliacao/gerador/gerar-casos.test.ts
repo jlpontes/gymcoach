@@ -1,7 +1,9 @@
 // Gerador dos casos de avaliação, usando o coachContext real do GymApp (fatos calculados incluídos).
 // Precisa dos dois repositórios lado a lado (gym/gymapp e gym/gymcoach). Rode de dentro do gymapp:
 //   cd ../gymapp && TZ=America/Sao_Paulo npx vitest run --root ../gymcoach/avaliacao/gerador
-// Os .md de avaliacao/casos/ são reescritos; confira o diff antes de commitar.
+// Os .md 01 a 13 de avaliacao/casos/ são reescritos; confira o diff antes de commitar.
+// Os casos 14 a 21 (tipos exercicio, periodo e corpo) foram escritos à mão no formato de
+// docs/CONTRATO-TIPOS.md: este gerador não mexe neles até o app montar esses textos.
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs'
 import { join } from 'node:path'
 import { test } from 'vitest'

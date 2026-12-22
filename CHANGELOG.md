@@ -2,6 +2,13 @@
 
 ## [Não lançado]
 
+- **Aviso de fim do descanso com o app fechado** (`/v1/timer`): o GymApp diz ao Coach quando o descanso
+  acaba e, nessa hora, o Coach manda a notificação "Descanso acabou" pelo serviço de notificações da Apple,
+  mesmo com o iPhone bloqueado ou outro app na frente. Toca o som padrão sem parar a música; precisa de
+  internet. Dá para agendar, mudar (−15/+15) e cancelar. O servidor guarda só a inscrição de push e o horário
+  do fim do descanso; nada do treino. Não usa a IA nem o limite de 20 análises. (O app ganha o botão numa
+  versão seguinte.)
+
 - O Coach lê os **fatos calculados pelo app** (pausa, frequência, volume por músculo, check-in, lesões,
   peso e a decisão do motor de carga de cada exercício) e só escolhe as ações que o app permite. Se a IA
   insistir numa ação proibida, o código corrige e explica; exercício esquecido entra com a decisão do app.

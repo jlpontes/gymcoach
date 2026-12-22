@@ -63,11 +63,51 @@ Todo erro vem como `{ "erro": "mensagem em português", "codigo": "..." }`:
 
 Uma análise que falha (502 ou 503) não conta no limite de 20 por dia.
 
+## Aviso de fim do descanso (`/v1/timer`)
+
+Com o iPhone bloqueado ou outro app na frente, o GymApp fica congelado e não consegue bipar. Para isso o
+mesmo Worker manda uma **notificação** na hora em que o descanso acaba ("Descanso acabou"), entregue pelo
+serviço de notificações da Apple. Ela toca o som padrão do iPhone sem parar a música. Precisa de internet.
+
+```
+GymApp ──PUT /v1/timer (inscrição + fim do descanso)──▶ Worker ──▶ Durable Object TimerAviso (alarme)
+                                                    na hora do fim: push cifrado ──▶ Apple ──▶ iPhone
+```
+
+Mesma proteção do Coach (token `Bearer` e CORS só para `https://jlpontes.github.io`). Não usa a IA e não
+conta no limite de 20 análises. Toda resposta é rápida: o app chama sem esperar ("dispara e esquece").
+
+| Pedido | Corpo | Resposta (200) |
+|---|---|---|
+| `GET /v1/timer/chave` | — | `{ "chavePublica": "B…" }` (a `applicationServerKey` para o app se inscrever) |
+| `PUT /v1/timer` (agendar e reagendar) | `{ "inscricao": PushSubscription.toJSON(), "fimEm": 1797912337521, "seq"?: n }` | `{ "estado": "agendado", "fimEm": … }` ou `{ "estado": "ignorado" }` |
+| `DELETE /v1/timer` (cancelar) | vazio, ou `{ "fimEm"?: …, "seq"?: n }` | `{ "estado": "cancelado" }` ou `{ "estado": "ignorado" }` |
+| `DELETE /v1/timer/inscricao` (aviso desligado) | — | `{ "estado": "apagado" }` |
+
+- `fimEm` é o horário do fim em milissegundos (`Date.now()` do iPhone): no futuro e até 30 minutos à frente.
+  Um `PUT` novo substitui o anterior (−15/+15). No `DELETE`, com `fimEm` só cancela se o descanso marcado for
+  esse (um "Pular" atrasado não apaga o descanso seguinte). `seq` (opcional, crescente, ex.: `Date.now()` do
+  pedido): pedido com `seq` menor que o último atendido chegou atrasado e é ignorado.
+- A inscrição só é aceita de serviços de push conhecidos (Apple; Google, Mozilla e Microsoft para testes no
+  computador): o Worker nunca chama um endereço qualquer.
+- Erros: os mesmos do Coach (`401 nao_autorizado`, `403 origem_nao_permitida`, `400 entrada_invalida`,
+  `413 entrada_grande`, `415 tipo_nao_suportado`, `405 metodo_nao_permitido`, `404 nao_encontrado`).
+- A notificação vai no formato **Declarative Web Push** (iOS 18.4+ mostra sem acordar o app) e o mesmo JSON
+  serve ao evento `push` clássico do service worker:
+  `{"web_push":8030,"notification":{"title":"Descanso acabou","navigate":"https://jlpontes.github.io/gymapp/","tag":"gymapp-timer","lang":"pt-BR","dir":"ltr","silent":false}}`.
+  Vai cifrada (RFC 8291, a Apple não lê), com `TTL: 60` (aviso velho não chega) e `Urgency: high`.
+- **O que o servidor guarda** (SQLite do Durable Object): a inscrição de push do iPhone (endereço na Apple e
+  duas chaves públicas), o horário do fim do descanso atual e o número `seq` do último pedido. Nada de exercício,
+  carga, repetição ou nome. A inscrição é apagada quando a Apple diz que ela não vale mais (404/410) ou quando o
+  app desliga o aviso. As chaves VAPID (que assinam o push) são criadas e guardadas no próprio Durable Object:
+  não há segredo novo para cadastrar.
+- Se a Apple ou a rede falham na hora, a Cloudflare tenta de novo sozinha; passou de 60 s do fim, desiste.
+
 ## O que tem em cada pasta
 
 | Caminho | O que é |
 |---|---|
-| `src/` | O código do Worker (`app.ts` atende os pedidos, `coach.ts` conversa com o modelo, `validacao.ts` confere entrada e saída, `fatos.ts` lê os fatos calculados pelo app) |
+| `src/` | O código do Worker (`app.ts` atende os pedidos, `coach.ts` conversa com o modelo, `validacao.ts` confere entrada e saída, `fatos.ts` lê os fatos calculados pelo app; `timer.ts`, `aviso.ts` e `webpush.ts` fazem o aviso de fim do descanso) |
 | `prompt/sistema.md` | As instruções do Coach, em português |
 | `conhecimento/` | Base de conhecimento com estudos citados: regras do dono, progressão dupla, RIR, volume semanal, cluster, myo-reps, superséries, volta de pausa, dor e lesão, testosterona e recuperação. Cada análise leva só os arquivos que interessam aos treinos (`src/montar.ts`) |
 | `test/` | Testes automáticos (com um modelo simulado, sem gastar nada) |
@@ -120,3 +160,5 @@ Depois mude `MODELO` em `wrangler.jsonc` e publique de novo. A lista de modelos 
 - O texto dos treinos não é gravado: não há banco de dados, e os registros (logs) guardam só erros e
   números. Os modelos usados têm "retenção zero" na Cloudflare.
 - O texto dos treinos não tem nome, e-mail ou outro dado pessoal.
+- O aviso de fim do descanso usa Durable Objects do plano gratuito (~100 pedidos por treino; o limite grátis é
+  100 mil por dia) e guarda só a inscrição de push e o horário do fim do descanso (veja acima).

@@ -41,7 +41,7 @@ function cabecalhosCors(origem: string | null): Record<string, string> {
   }
 }
 
-function json(corpo: unknown, status: number, origem: string | null, extras: Record<string, string> = {}): Response {
+export function json(corpo: unknown, status: number, origem: string | null, extras: Record<string, string> = {}): Response {
   return new Response(JSON.stringify(corpo), {
     status,
     headers: {
@@ -54,7 +54,7 @@ function json(corpo: unknown, status: number, origem: string | null, extras: Rec
   })
 }
 
-function erro(codigo: CodigoDeErro, mensagem: string, status: number, origem: string | null, extras?: Record<string, string>) {
+export function erro(codigo: CodigoDeErro, mensagem: string, status: number, origem: string | null, extras?: Record<string, string>) {
   return json({ erro: mensagem, codigo }, status, origem, extras)
 }
 
@@ -81,7 +81,7 @@ export function cotaDaIaEsgotada(e: unknown): boolean {
   return /\b4006\b|daily free allocation/i.test(msg)
 }
 
-function tokenDoCabecalho(req: Request): string | null {
+export function tokenDoCabecalho(req: Request): string | null {
   const m = /^Bearer\s+(\S+)\s*$/i.exec(req.headers.get('Authorization') ?? '')
   return m ? m[1]! : null
 }

@@ -65,4 +65,12 @@ npx wrangler deploy --dry-run   # confere o pacote sem publicar
   do `wrangler.jsonc`.
 - O formato da resposta (`resumo`, `exercicios[{nome, acao, motivo}]`, `alertas`) e os `codigo` de erro
   são contrato com o GymApp (`docs/COACH.md` lá). Mudou? Atualize os dois lados.
+- **Aviso de fim do descanso** (`/v1/timer`, `src/timer.ts` → Durable Object `TimerAviso` em `src/index.ts`,
+  lógica em `src/aviso.ts`, cifra e VAPID em `src/webpush.ts`, sem dependência): `GET /v1/timer/chave`,
+  `PUT /v1/timer` `{inscricao, fimEm, seq?}`, `DELETE /v1/timer` `{fimEm?, seq?}`, `DELETE /v1/timer/inscricao`.
+  Contrato com o GymApp (detalhes no README). **Guarda só** a inscrição de push, o `fimEm` do descanso atual,
+  o `seq` do último pedido e as chaves VAPID (criadas no próprio objeto; nunca imprima a privada nem o
+  endereço da inscrição em log). O texto do push é fixo ("Descanso acabou"): nunca ponha nome de exercício
+  ou dado do treino nele. Serviço externo aprovado pelo dono em 21/12/2026: o push da Apple (e só os
+  serviços de push da lista `SERVICOS_DE_PUSH`). A cifra tem teste com o vetor do RFC 8291: não mude sem ele passar.
 - Registre mudanças visíveis em `CHANGELOG.md`.

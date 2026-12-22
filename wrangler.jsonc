@@ -9,11 +9,18 @@
     // Troque o modelo aqui (lista em https://developers.cloudflare.com/workers-ai/models/)
     "MODELO": "@cf/openai/gpt-oss-120b"
   },
-  // Contador do limite diário (um só, exato, sem custo no plano gratuito)
+  // LIMITE: contador do limite diário (um só, exato). TIMER: aviso de fim do descanso (src/aviso.ts).
+  // Durable Objects com SQLite: os únicos do plano gratuito, sem custo nesse uso.
   "durable_objects": {
-    "bindings": [{ "name": "LIMITE", "class_name": "LimiteDiario" }]
+    "bindings": [
+      { "name": "LIMITE", "class_name": "LimiteDiario" },
+      { "name": "TIMER", "class_name": "TimerAviso" }
+    ]
   },
-  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["LimiteDiario"] }],
+  "migrations": [
+    { "tag": "v1", "new_sqlite_classes": ["LimiteDiario"] },
+    { "tag": "v2", "new_sqlite_classes": ["TimerAviso"] }
+  ],
   // O prompt e a base de conhecimento (arquivos .md) vão junto com o código, como texto
   "rules": [{ "type": "Text", "globs": ["**/*.md"], "fallthrough": true }],
   // Só as mensagens de erro do próprio código (console.error). Os registros automáticos de cada

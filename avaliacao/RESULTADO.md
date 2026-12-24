@@ -1,19 +1,20 @@
-# Casos novos (21/12/2026): aguardando rodada
+# Tipos novos: resultado (22/12/2026)
 
-Os **8 casos dos tipos novos** (14 a 21: 3 de exercício, 3 de semana/mês, 2 de corpo) foram escritos à mão
-no formato de `docs/CONTRATO-TIPOS.md` e **ainda não rodaram no modelo de verdade** (a regra 7 do
-`CLAUDE.md` deixa a rodada para um dia com cota sobrando). Para rodar só eles:
+Os **8 casos dos tipos novos** (14 a 21: 3 de exercício, 3 de semana/mês, 2 de corpo), escritos à mão no
+formato de `docs/CONTRATO-TIPOS.md`, rodaram uma vez no modelo de produção, `@cf/openai/gpt-oss-120b`, com
+`npm run avaliar -- --modelos @cf/openai/gpt-oss-120b --tipo exercicio,periodo,corpo`.
 
-```bash
-npm run avaliar -- --tipo exercicio,periodo,corpo
-```
+| Rodada | Nota | IA acertou sozinha | Tempo por análise | Custo por análise |
+|---|---|---|---|---|
+| Os 8 casos novos | **10 de 10** (8/8) | 8/8 | ~30 s | ~231 neurônios ≈ US$ 0,0025 |
 
-- Custo estimado, pelo tamanho do texto (~3,2 caracteres por token e ~1.600 tokens de saída, como no treino):
-  exercício ~235–260, semana/mês ~250–265, corpo ~210 neurônios por caso; **~1.950 a rodada** (até ~2.600 se
-  alguma resposta for recusada e refeita). Sobram mais de 7 mil para o dono no mesmo dia.
-- Os **13 casos de treino não precisam rodar de novo**: um teste (`test/tipos.test.ts`) confere que o prompt de
-  sistema e a mensagem que vão ao modelo na análise de treino são idênticos, byte a byte, aos de 18/12/2026.
-- Mínimo para publicar no app: 9 de 10 nos 8 casos novos.
+- Mínimo para publicar no app era 9 de 10: **passou** sem ajuste no prompt e sem repetir nenhum caso.
+- Nenhuma resposta foi recusada e refeita (1 tentativa por caso); o código não precisou trocar nenhuma ação.
+- Exercício e semana/mês levam ~27–46 s; corpo é mais curto (~13 s, ~3.100 tokens de entrada).
+- Uso médio: ~4.000 tokens de entrada e ~1.500 de saída. A rodada gastou **~1.850 neurônios**, dentro da
+  estimativa (~1.950), e deixou mais de 8 mil para o dono no mesmo dia.
+- Os **13 casos de treino não rodaram de novo**: `test/tipos.test.ts` confere que o prompt de sistema e a
+  mensagem da análise de treino são idênticos, byte a byte, aos de 18/12/2026.
 
 # Resultado da avaliação (18/12/2026)
 
